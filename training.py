@@ -30,7 +30,7 @@ if hasattr(sys.stderr, "reconfigure"):
 # ======================== 训练参数：通常只修改本区 ========================
 
 # 本次实验名称；日志目录自动添加时间戳，所以重复名称也不会覆盖。
-RUN_NAME = '末层独立压缩'
+RUN_NAME = '前两层改善'
 # 从左上到右下九个棋盘位置的标称输入电压，单位V。
 INPUT_POSITION_LEVELS_V = klotski.INPUT_LEVELS_V
 # 位置电压表的优化学习率；0固定标称电压。
@@ -871,7 +871,7 @@ def validate_training_arguments(args):
     if not math.isfinite(INPUT_LEVEL_LEARNING_RATE) or INPUT_LEVEL_LEARNING_RATE < 0:
         raise ValueError("输入电压表学习率必须为有限非负数")
     if INPUT_LEVEL_LEARNING_RATE != 0:
-        raise ValueError("末层压缩系数按固定位置电压设计；INPUT_LEVEL_LEARNING_RATE必须为0")
+        raise ValueError("各层压缩系数按固定位置电压设计；INPUT_LEVEL_LEARNING_RATE必须为0")
     if not 0.0 <= FULL_PLAN_WINDOW_WEIGHT <= 1.0 or not math.isfinite(FULL_PLAN_WINDOW_SCALE_V) or FULL_PLAN_WINDOW_SCALE_V <= 0:
         raise ValueError("整盘判窗权重需在0～1，窗外电压尺度需为正数")
     if not 0.0 <= args.noise_std_v <= INPUT_NOISE_LIMIT_V:
@@ -1151,7 +1151,7 @@ def train(args):
             if UPDATE_PHYSICAL_PARAMETERS:
                 model.zero_grad(set_to_none=True)
 
-            # prediction_v：输出层采用独立理论压缩系数后的8路输出，单位V。
+            # prediction_v：逐层采用理论压缩系数后的8路输出，单位V。
             prediction_v = model(noisy_input_v, quantized=args.quantized_training)
             # loss：全部样本、全部8路输出的平均电压平方误差，单位V²。
             error_v = prediction_v - target_v
