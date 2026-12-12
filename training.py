@@ -30,7 +30,7 @@ if hasattr(sys.stderr, "reconfigure"):
 # ======================== 训练参数：通常只修改本区 ========================
 
 # 本次实验名称；日志目录自动添加时间戳，所以重复名称也不会覆盖。
-RUN_NAME = '小样本5000轮扩初始化'
+RUN_NAME = '末层独立压缩'
 # 从左上到右下九个棋盘位置的标称输入电压，单位V。
 INPUT_POSITION_LEVELS_V = klotski.INPUT_LEVELS_V
 # 位置电压表的优化学习率；0固定标称电压。
@@ -68,7 +68,7 @@ MIN_LEARNING_RATE = 1e-06
 # 第一层外部输入的截断高斯标准差，单位V。
 INPUT_NOISE_STD_V = 0.001
 # 输入噪声绝对值硬上限，单位V；严格固定为±0.01 V。
-INPUT_NOISE_LIMIT_V = 0.01
+INPUT_NOISE_LIMIT_V = klotski.INPUT_NOISE_LIMIT_V
 # 随机种子；控制参数初始化、批次顺序和训练噪声。
 SEED = 42
 # 权重初始化专用种子；None沿用训练种子，显式设置时不改变棋盘划分或评估噪声。
@@ -574,6 +574,7 @@ def inspect_physical_ranges(model, input_v, torch, *, quantized=False):
         # 以下全部为模型实际前向值，字段名包含物理单位。
         report = {
             "layer": layer_index,
+            "output_divisor": trace["output_divisor"],
             "input_min_V": float(trace["input_voltage_V"].min().item()),
             "input_max_V": float(trace["input_voltage_V"].max().item()),
             "current_min_mA": float(trace["diode_current_mA"].min().item()),
@@ -595,7 +596,7 @@ def inspect_physical_ranges(model, input_v, torch, *, quantized=False):
             and 0.0 <= report["bias_min_V"]
             and report["bias_max_V"] <= klotski.BIAS_VOLTAGE_MAX_V + 1e-6
             and klotski.LAYER_RAW_VOLTAGE_MIN_V - 1e-6 <= report["raw_min_V"]
-            and report["raw_max_V"] <= klotski.LAYER_RAW_VOLTAGE_MAX_V + 1e-6
+            and report["raw_max_V"] <= trace["output_divisor"] + 1e-6
             and 0.0 <= report["output_min_V"]
             and report["output_max_V"] <= 1.0 + 1e-6
         ):
@@ -619,7 +620,8 @@ def save_artifacts(
     input_levels_v,
 ):
     """保存检查点和带物理单位的JSON参数导出。"""
-    metadata = klotski.checkpoint_metadata(input_levels_v=input_levels_v)
+    metadata = klotski.checkpoint_metadata(input_levels_v=input_levels_v, architecture=model.architecture,
+                                           layer_count=len(model.layers))
     checkpoint = dict(metadata)
     checkpoint.update({
         "state_dict": best_state,
@@ -868,6 +870,8 @@ def validate_training_arguments(args):
         raise ValueError("min_learning_rate不能大于初始learning_rate")
     if not math.isfinite(INPUT_LEVEL_LEARNING_RATE) or INPUT_LEVEL_LEARNING_RATE < 0:
         raise ValueError("输入电压表学习率必须为有限非负数")
+    if INPUT_LEVEL_LEARNING_RATE != 0:
+        raise ValueError("末层压缩系数按固定位置电压设计；INPUT_LEVEL_LEARNING_RATE必须为0")
     if not 0.0 <= FULL_PLAN_WINDOW_WEIGHT <= 1.0 or not math.isfinite(FULL_PLAN_WINDOW_SCALE_V) or FULL_PLAN_WINDOW_SCALE_V <= 0:
         raise ValueError("整盘判窗权重需在0～1，窗外电压尺度需为正数")
     if not 0.0 <= args.noise_std_v <= INPUT_NOISE_LIMIT_V:
@@ -889,7 +893,7 @@ def train(args):
 
     print("正在构造棋盘监督查表…", flush=True)
     table = build_supervision_table(torch, args.sample_limit)
-    model = klotski.make_model().to(device)
+    model = klotski.make_model(input_levels_v=INPUT_POSITION_LEVELS_V).to(device)
     init_generator = None
     if args.init_seed is not None:
         init_generator = torch.Generator(device=device).manual_seed(args.init_seed)
@@ -1147,7 +1151,7 @@ def train(args):
             if UPDATE_PHYSICAL_PARAMETERS:
                 model.zero_grad(set_to_none=True)
 
-            # prediction_v：输出层固定除以9后的8路输出，单位V。
+            # prediction_v：输出层采用独立理论压缩系数后的8路输出，单位V。
             prediction_v = model(noisy_input_v, quantized=args.quantized_training)
             # loss：全部样本、全部8路输出的平均电压平方误差，单位V²。
             error_v = prediction_v - target_v

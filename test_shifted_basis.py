@@ -57,6 +57,47 @@ class ShiftedBasisTest(unittest.TestCase):
         self.assertLessEqual(float(output_v.max()), 1.0 + 1e-6)
         self.assertAlmostEqual(float(output_v.max()), 1.0, places=5)
 
+    def test_board_scaled_last_layer_bound_and_reachability(self):
+        model = code.make_model()
+        # 末层采用实际棋盘及±0.01 V噪声的理论上界；隐藏层不变。
+        self.assertAlmostEqual(code.board_output_raw_upper_v(), 10.958549446253953, places=9)
+        self.assertEqual([layer.output_divisor for layer in model.layers],
+                         [code.LAYER_OUTPUT_DIVISOR, code.LAYER_OUTPUT_DIVISOR, 10.9586])
+        # 合法棋盘、各档区间端点噪声：最大电阻/偏置和随机参数都不越界。
+        grid_v = torch.tensor(code.INPUT_LEVELS_V)
+        boards_v = torch.stack([grid_v[torch.arange(9) != blank] for blank in range(9)])
+        signs = torch.tensor([[(-1.0 if (mask >> bit) & 1 else 1.0) for bit in range(8)]
+                              for mask in range(256)])
+        noisy_v = (boards_v[:, None, :] + code.INPUT_NOISE_LIMIT_V * signs).reshape(-1, 8)
+        with torch.no_grad():
+            for layer in model.layers:
+                layer.resistance_logits.fill_(100.0)
+                layer.bias_logits.fill_(100.0)
+            for quantized in (False, True):
+                output_v = model(noisy_v, quantized=quantized)
+                self.assertGreaterEqual(float(output_v.min()), 0.0)
+                self.assertLessEqual(float(output_v.max()), 1.0)
+            # 极值构造：将第二层各路调至叠加电流峰值对应的0.644 V。
+            inputs_v = torch.tensor([[.21, .29, .41, .49, .61, .69, .81, .91]])
+            first_v = model.layers[0](inputs_v)
+            second_v = model.layers[1](first_v)
+            scale = float(0.644 / second_v[0, 0])
+            model.layers[1].resistance_logits.fill_(torch.tensor(scale).logit().item())
+            model.layers[1].bias_logits.fill_(torch.tensor(scale).logit().item())
+            output_v = model(inputs_v)
+            self.assertGreater(float(output_v.min()), 0.9999)
+            self.assertLessEqual(float(output_v.max()), 1.0)
+            # 同一输入的最大电压高于最高动作档，可通过末层统一缩放实现0.74 V。
+            scale = float(0.74 / output_v[0, 0])
+            model.layers[-1].resistance_logits.fill_(torch.tensor(scale).logit().item())
+            model.layers[-1].bias_logits.fill_(torch.tensor(scale).logit().item())
+            torch.testing.assert_close(model(inputs_v), torch.full((1, 8), 0.74), atol=1e-6, rtol=0)
+            # 随机权重也遵守同一输入域的范围。
+            for layer in model.layers:
+                layer.resistance_logits.normal_(0.0, 3.0)
+                layer.bias_logits.normal_(0.0, 3.0)
+            self.assertLessEqual(float(model(noisy_v, quantized=True).max()), 1.0)
+
     def test_training_gradient_and_noise(self):
         torch.manual_seed(42)
         model = code.make_model()
@@ -78,7 +119,8 @@ class ShiftedBasisTest(unittest.TestCase):
 
     def test_export_and_checkpoint_roundtrip(self):
         # 以结构标识区分平移网络和其他模型，覆盖三层及五层检查点。
-        architectures = [*code._SHIFTED_ARCHITECTURES.items(), *code._ARCHITECTURES_BY_LAYER_COUNT.items()]
+        architectures = [*code._SHIFTED_ARCHITECTURES.items(),
+                         (3, code._LEGACY_THREE_LAYER_SHIFTED), *code._ARCHITECTURES_BY_LAYER_COUNT.items()]
         inputs_v = torch.rand(4, 8)
         with tempfile.TemporaryDirectory() as directory:
             for layer_count, architecture in architectures:
@@ -93,15 +135,28 @@ class ShiftedBasisTest(unittest.TestCase):
                 code.export_parameters(model, export_path)
                 exported = json.loads(export_path.read_text(encoding="utf-8"))
                 self.assertEqual(exported["architecture"], architecture)
-                if architecture == code._SHIFTED_ARCHITECTURES.get(layer_count):
+                if code._is_shifted_architecture(layer_count, architecture):
                     self.assertEqual(exported["resistance_axes"], ["input", "output", "basis"])
-                    layer = exported["layers"][0]
-                    resistance = torch.tensor(layer["resistance_kOhm"])
-                    bias_v = torch.tensor(layer["bias_voltage_V"])
-                    _, trace = model.layers[0](inputs_v, return_trace=True)
-                    manual_v = (torch.einsum("bid,iod->bo", trace["diode_current_mA"], resistance)
-                                + bias_v) / exported["layer_output_divisor"]
-                    torch.testing.assert_close(manual_v, model.layers[0](inputs_v, quantized=True))
+                    if architecture == code.ARCHITECTURE:
+                        self.assertEqual(exported["format_version"], 9)
+                        self.assertEqual(exported["layer_output_divisors"][-1], 10.9586)
+                        invalid = copy.deepcopy(checkpoint)
+                        invalid["layer_output_divisors"][-1] = 9.0
+                        with self.assertRaises(ValueError):
+                            code._validate_checkpoint(invalid)
+                    else:
+                        self.assertEqual(exported["format_version"], 8)
+                        self.assertEqual(exported["layer_output_divisor"], code.LAYER_OUTPUT_DIVISOR)
+                        self.assertEqual(model.layers[-1].output_divisor, code.LAYER_OUTPUT_DIVISOR)
+                    value_v = inputs_v
+                    for layer, parameters in zip(model.layers, exported["layers"]):
+                        resistance = torch.tensor(parameters["resistance_kOhm"])
+                        bias_v = torch.tensor(parameters["bias_voltage_V"])
+                        next_v, trace = layer(value_v, quantized=True, return_trace=True)
+                        manual_v = (torch.einsum("bid,iod->bo", trace["diode_current_mA"], resistance)
+                                    + bias_v) / parameters["output_divisor"]
+                        torch.testing.assert_close(manual_v, next_v)
+                        value_v = next_v
                     invalid = copy.deepcopy(checkpoint)
                     invalid["basis_shifts_V"][1] = 0.3
                     with self.assertRaises(ValueError):

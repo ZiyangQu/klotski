@@ -31,6 +31,8 @@ MAX_ACTIONS = OUTPUT_PORTS
 
 # 棋盘输入电压，单位V；九个位置依次编码为0.10～0.90 V。
 INPUT_LEVELS_V = tuple(0.10 + 0.10 * position for position in range(9))
+# 外部输入噪声硬上限，单位V；用于最后一层安全压缩系数的推导。
+INPUT_NOISE_LIMIT_V = 0.01
 
 # 17档覆盖0.10～0.74 V。动作码不变，STOP占用中间的第8档。
 OUTPUT_LEVELS_V = tuple(
@@ -50,8 +52,9 @@ BASIS_SHIFTS_V = (0.0, 0.2, 0.4, 0.6, 0.8)
 BASIS_COUNT = len(BASIS_SHIFTS_V)
 PARAMETERS_PER_LAYER = NODE_COUNT * NODE_COUNT * BASIS_COUNT + NODE_COUNT
 MODEL_PARAMETER_COUNT = MODEL_LAYERS * PARAMETERS_PER_LAYER
-FORMAT_VERSION = 8
-ARCHITECTURE = "three_layer_8x8_shifted_basis_tdkan"
+FORMAT_VERSION = 9
+ARCHITECTURE = "three_layer_8x8_shifted_basis_tdkan_board_scaled"
+_LEGACY_THREE_LAYER_SHIFTED = "three_layer_8x8_shifted_basis_tdkan"
 # 平移网络的结构标识与层数一一对应，用于检查点加载。
 _SHIFTED_ARCHITECTURES = {
     3: ARCHITECTURE,
@@ -156,17 +159,77 @@ DIODE_CURRENT_MAX_MA = max(DIODE_CURRENT_LUT_MA)
 # 所有平移均为网格步长的整数倍，叠加曲线仍在该网格上分段线性。
 # basis_sum_max_ma：同一路输入五条基函数之和的精确最大值，单位mA。
 _BASIS_SHIFT_GRID_STEPS = tuple(round(shift / DIODE_LUT_STEP_V) for shift in BASIS_SHIFTS_V)
-BASIS_SUM_MAX_MA = max(
+_BASIS_SUM_LUT_MA = tuple(
     sum(DIODE_CURRENT_LUT_MA[index - offset] if index >= offset else 0.0
         for offset in _BASIS_SHIFT_GRID_STEPS)
     for index in range(DIODE_LUT_POINT_COUNT)
 )
+BASIS_SUM_MAX_MA = max(_BASIS_SUM_LUT_MA)
 # mA×kΩ=V；使用实际叠加上界，避免按40条支路各自峰值过度压缩。
 LAYER_RAW_VOLTAGE_MAX_V = (
     NODE_COUNT * BASIS_SUM_MAX_MA * WEIGHT_RESISTANCE_MAX_KOHM + BIAS_VOLTAGE_MAX_V
 )
 # 固定比例压缩到0～1 V；不依赖批次、样本或训练后的权重。
 LAYER_OUTPUT_DIVISOR = LAYER_RAW_VOLTAGE_MAX_V
+
+
+def _basis_sum_at_voltage_ma(voltage_v):
+    """五条平移基函数在同一电压处的总电流，单位mA；分段线性插值。"""
+    position = min(1.0, max(0.0, voltage_v)) / DIODE_LUT_STEP_V
+    index = min(int(position), DIODE_LUT_POINT_COUNT - 2)
+    fraction = position - index
+    return _BASIS_SUM_LUT_MA[index] + fraction * (
+        _BASIS_SUM_LUT_MA[index + 1] - _BASIS_SUM_LUT_MA[index]
+    )
+
+
+def _max_basis_sum_ma(lower_v, upper_v):
+    """分段线性函数在闭区间的最大值只可能出现在端点或网格点。"""
+    start = math.ceil(lower_v / DIODE_LUT_STEP_V)
+    stop = math.floor(upper_v / DIODE_LUT_STEP_V) + 1
+    return max(_basis_sum_at_voltage_ma(lower_v), _basis_sum_at_voltage_ma(upper_v),
+               max(_BASIS_SUM_LUT_MA[start:stop], default=0.0))
+
+
+def board_output_raw_upper_v(input_levels_v=INPUT_LEVELS_V):
+    """合法棋盘及完整±0.01 V输入噪声下，逐空白位置求末层压缩前电压上界。"""
+    levels_v = validate_input_levels(input_levels_v)
+    if any(not INPUT_NOISE_LIMIT_V <= level <= 1.0 - INPUT_NOISE_LIMIT_V for level in levels_v):
+        raise ValueError("位置电压必须为±0.01 V输入噪声留出余量")
+    # 每个位置的实际输入独立落在标称电压±噪声上限内。
+    currents_ma = [_max_basis_sum_ma(level - INPUT_NOISE_LIMIT_V, level + INPUT_NOISE_LIMIT_V)
+                   for level in levels_v]
+    bounds_v = []
+    for blank in range(len(levels_v)):
+        # 第一层有8个互不相同的标称位置，只缺空白位置。
+        raw_v = (sum(current for index, current in enumerate(currents_ma) if index != blank)
+                 * WEIGHT_RESISTANCE_MAX_KOHM + BIAS_VOLTAGE_MAX_V)
+        # 第二、三层的输入范围由上一层的上界确定；前两层除数不变。
+        for _ in range(2):
+            upper_v = raw_v / LAYER_OUTPUT_DIVISOR
+            raw_v = (NODE_COUNT * _max_basis_sum_ma(0.0, upper_v)
+                     * WEIGHT_RESISTANCE_MAX_KOHM + BIAS_VOLTAGE_MAX_V)
+        bounds_v.append(raw_v)
+    return max(bounds_v)
+
+
+def _board_output_divisor(input_levels_v):
+    """末层原始电压上界向上舍入，单位V对应的固定除数，留浮点计算余量。"""
+    # 默认九档下理论上界10.9585494463 V，实际除数10.9586。
+    return math.ceil((board_output_raw_upper_v(input_levels_v) + 1e-5) * 10000.0) / 10000.0
+
+
+def _is_shifted_architecture(layer_count, architecture):
+    return (architecture is not None and architecture == _SHIFTED_ARCHITECTURES.get(layer_count)) or (
+        layer_count == 3 and architecture == _LEGACY_THREE_LAYER_SHIFTED
+    )
+
+
+def _layer_output_divisors(layer_count, architecture, input_levels_v):
+    """各层固定压缩系数；末层按合法输入域设计。"""
+    if architecture == ARCHITECTURE and layer_count == MODEL_LAYERS:
+        return (LAYER_OUTPUT_DIVISOR,) * (layer_count - 1) + (_board_output_divisor(input_levels_v),)
+    return (LAYER_OUTPUT_DIVISOR if _is_shifted_architecture(layer_count, architecture) else 9.0,) * layer_count
 
 
 def validate_board(board):
@@ -469,19 +532,20 @@ def _require_torch():
     return torch
 
 
-def make_model(*, layer_count=MODEL_LAYERS, architecture=None):
-    """默认三层平移网络，共984个参数；显式结构标识用于读取已有模型。"""
+def make_model(*, layer_count=MODEL_LAYERS, architecture=None, input_levels_v=INPUT_LEVELS_V):
+    """默认三层平移网络，共984个参数；末层为合法棋盘及±0.01 V噪声设计。"""
     if type(layer_count) is not int or layer_count not in _ARCHITECTURES_BY_LAYER_COUNT:
         raise ValueError(f"不支持的网络层数：{layer_count}")
     torch = _require_torch()
     nn = torch.nn
     architecture = architecture or (ARCHITECTURE if layer_count == MODEL_LAYERS
                                     else _ARCHITECTURES_BY_LAYER_COUNT[layer_count])
-    shifted_basis = architecture == _SHIFTED_ARCHITECTURES.get(layer_count)
-    if architecture not in (_SHIFTED_ARCHITECTURES.get(layer_count), _ARCHITECTURES_BY_LAYER_COUNT[layer_count]):
+    shifted_basis = _is_shifted_architecture(layer_count, architecture)
+    if not shifted_basis and architecture != _ARCHITECTURES_BY_LAYER_COUNT[layer_count]:
         raise ValueError("网络结构标识与层数不一致")
     affine_mlp = architecture == _ARCHITECTURES_BY_LAYER_COUNT[3]
-    output_divisor = LAYER_OUTPUT_DIVISOR if shifted_basis else 9.0
+    input_levels_v = validate_input_levels(input_levels_v)
+    output_divisors = _layer_output_divisors(layer_count, architecture, input_levels_v)
 
     class DiodeCurrentLookup(nn.Module):
         """输入0～1 V，分段线性查表输出0～1 mA二极管电流。"""
@@ -507,9 +571,11 @@ def make_model(*, layer_count=MODEL_LAYERS, architecture=None):
     class TDiodeLayer(nn.Module):
         """8输入/8输出物理层：平移曲线电流乘独立电阻、求和并加偏置。"""
 
-        def __init__(self, *, activate=False):
+        def __init__(self, *, output_divisor, activate=False):
             super().__init__()
             self.activate = activate
+            # 本层固定压缩除数；不参与训练。
+            self.output_divisor = output_divisor
             # 电阻坐标轴依次为输入、输出、基函数，物理范围0～1 kΩ。
             resistance_shape = (NODE_COUNT, NODE_COUNT, BASIS_COUNT) if shifted_basis else (NODE_COUNT, NODE_COUNT)
             self.resistance_logits = nn.Parameter(torch.zeros(resistance_shape))
@@ -552,11 +618,11 @@ def make_model(*, layer_count=MODEL_LAYERS, architecture=None):
                 )
                 # 对8路输入×5条基函数求和；每个输出只加一次偏置。
                 raw_voltage_v = torch.einsum("...id,iod->...o", diode_current_ma, resistance_kohm) + bias_voltage_v
-                output_voltage_v = raw_voltage_v / output_divisor
+                output_voltage_v = raw_voltage_v / self.output_divisor
             elif affine_mlp:
                 # affine_input_v：先求和加偏置，再缩放到曲线的0～1 V定义域。
                 raw_voltage_v = input_voltage_v @ (resistance_kohm / WEIGHT_RESISTANCE_MAX_KOHM) + bias_voltage_v
-                affine_input_v = raw_voltage_v / output_divisor
+                affine_input_v = raw_voltage_v / self.output_divisor
                 if self.activate:
                     diode_input_v = affine_input_v * DIODE_INPUT_SCALE
                     diode_current_ma = self.diode_lookup(diode_input_v)
@@ -568,8 +634,8 @@ def make_model(*, layer_count=MODEL_LAYERS, architecture=None):
                 diode_input_v = input_voltage_v * DIODE_INPUT_SCALE
                 diode_current_ma = self.diode_lookup(diode_input_v)
                 raw_voltage_v = diode_current_ma @ resistance_kohm + bias_voltage_v
-                output_voltage_v = raw_voltage_v / output_divisor
-            # 固定比例把本层输出压缩到0～1 V。
+                output_voltage_v = raw_voltage_v / self.output_divisor
+            # 新三层网络末层的0～1 V保证适用于合法棋盘及±0.01 V外部噪声。
             if return_trace:
                 trace = {
                     "activation_applied": self.activate,
@@ -579,6 +645,7 @@ def make_model(*, layer_count=MODEL_LAYERS, architecture=None):
                     "resistance_kOhm": resistance_kohm,
                     "bias_voltage_V": bias_voltage_v,
                     "raw_voltage_V": raw_voltage_v,
+                    "output_divisor": self.output_divisor,
                     "output_voltage_V": output_voltage_v,
                 }
                 return output_voltage_v, trace
@@ -590,9 +657,11 @@ def make_model(*, layer_count=MODEL_LAYERS, architecture=None):
         def __init__(self):
             super().__init__()
             self.architecture = architecture
+            self.input_levels_v = input_levels_v
             self.layers = nn.ModuleList(
-                TDiodeLayer(activate=shifted_basis or (affine_mlp and index < layer_count - 1))
-                for index in range(layer_count)
+                TDiodeLayer(output_divisor=divisor,
+                            activate=shifted_basis or (affine_mlp and index < layer_count - 1))
+                for index, divisor in enumerate(output_divisors)
             )
 
         def forward(self, input_voltage_v, quantized=False, return_traces=False):
@@ -626,14 +695,16 @@ def validate_input_levels(input_levels_v):
 
 def checkpoint_metadata(*, layer_count=MODEL_LAYERS, input_levels_v=INPUT_LEVELS_V, architecture=None):
     """返回训练检查点必须保存的结构与物理量元数据。"""
+    input_levels_v = validate_input_levels(input_levels_v)
     architecture = architecture or (ARCHITECTURE if layer_count == MODEL_LAYERS
                                     else _ARCHITECTURES_BY_LAYER_COUNT[layer_count])
-    shifted_basis = architecture == _SHIFTED_ARCHITECTURES.get(layer_count)
+    shifted_basis = _is_shifted_architecture(layer_count, architecture)
+    board_scaled = architecture == ARCHITECTURE
     metadata = {
-        "format_version": FORMAT_VERSION if shifted_basis else 7,
+        "format_version": FORMAT_VERSION if board_scaled else (8 if shifted_basis else 7),
         "architecture": architecture,
         "protocol_id": PROTOCOL_ID,
-        "input_levels_V": list(validate_input_levels(input_levels_v)),
+        "input_levels_V": list(input_levels_v),
         "output_levels_V": list(OUTPUT_LEVELS_V),
         "output_tolerance_V": OUTPUT_TOLERANCE_V,
         "topology": [NODE_COUNT] * (layer_count + 1),
@@ -652,6 +723,14 @@ def checkpoint_metadata(*, layer_count=MODEL_LAYERS, input_levels_v=INPUT_LEVELS
         "layer_output_divisor": LAYER_OUTPUT_DIVISOR if shifted_basis else 9.0,
         "diode_input_scale": 1.0 if shifted_basis else DIODE_INPUT_SCALE,
     }
+    if board_scaled:
+        # 新结构用逐层除数表示，避免把隐藏层除数误用于末层。
+        metadata.pop("layer_output_divisor")
+        metadata.update({
+            "layer_output_divisors": list(_layer_output_divisors(layer_count, architecture, input_levels_v)),
+            "final_layer_raw_upper_V": board_output_raw_upper_v(input_levels_v),
+            "input_noise_hard_limit_V": INPUT_NOISE_LIMIT_V,
+        })
     if shifted_basis:
         metadata.update({
             "basis_shifts_V": list(BASIS_SHIFTS_V),
@@ -664,6 +743,9 @@ def checkpoint_metadata(*, layer_count=MODEL_LAYERS, input_levels_v=INPUT_LEVELS
 
 def export_parameters(model, destination, quantized=True, *, input_levels_v=INPUT_LEVELS_V):
     """导出模型各层的电阻、偏置及完整物理量定义。"""
+    input_levels_v = validate_input_levels(input_levels_v)
+    if model.architecture == ARCHITECTURE and input_levels_v != model.input_levels_v:
+        raise ValueError("导出的位置电压与模型压缩系数的设计输入不一致")
     torch = _require_torch()
     layers = []
     with torch.no_grad():
@@ -672,6 +754,7 @@ def export_parameters(model, destination, quantized=True, *, input_levels_v=INPU
             bias_voltage_v = layer.effective_bias_v(quantized).detach().cpu()
             layers.append({
                 "layer": layer_index,
+                "output_divisor": layer.output_divisor,
                 "resistance_kOhm": resistance_kohm.tolist(),
                 "bias_voltage_V": bias_voltage_v.tolist(),
                 "resistance_u8": (resistance_kohm / WEIGHT_RESISTANCE_MAX_KOHM * 255.0)
@@ -684,8 +767,10 @@ def export_parameters(model, destination, quantized=True, *, input_levels_v=INPU
     payload.update({
         "parameter_quantization": "u8" if quantized else "float",
         "layer_formula": (
+            "output_V=(sum_i,sum_d(I(input_V[i]-shift_V[d])*R_kOhm[i,o,d])+bias_V[o])/layer_output_divisors[layer-1]; I(x<0)=0"
+            if model.architecture == ARCHITECTURE else
             "output_V=(sum_i,sum_d(I(input_V[i]-shift_V[d])*R_kOhm[i,o,d])+bias_V[o])/layer_output_divisor; I(x<0)=0"
-            if model.architecture == _SHIFTED_ARCHITECTURES.get(len(model.layers)) else
+            if _is_shifted_architecture(len(model.layers), model.architecture) else
             "hidden_V=I((sum(input_V*weight)+bias_V)/9)*1kOhm; output_V=(sum(hidden_V*weight)+bias_V)/9; weight=R/1kOhm"
             if model.architecture == _ARCHITECTURES_BY_LAYER_COUNT[3] else
             "output_V=(sum(current_mA*resistance_kOhm)+bias_V)/9"
@@ -707,9 +792,11 @@ def _validate_checkpoint(checkpoint):
         raise ValueError("检查点字段topology与受支持的网络层数不一致")
     layer_count = len(topology) - 1
     architecture = checkpoint.get("architecture")
-    if architecture not in (_SHIFTED_ARCHITECTURES.get(layer_count), _ARCHITECTURES_BY_LAYER_COUNT[layer_count]):
+    shifted_basis = _is_shifted_architecture(layer_count, architecture)
+    if not shifted_basis and architecture != _ARCHITECTURES_BY_LAYER_COUNT[layer_count]:
         raise ValueError("检查点网络结构标识与层数不一致")
-    metadata = checkpoint_metadata(layer_count=layer_count, architecture=architecture)
+    metadata = checkpoint_metadata(layer_count=layer_count, architecture=architecture,
+                                   input_levels_v=checkpoint.get("input_levels_V", INPUT_LEVELS_V))
     for key in (
         "format_version",
         "architecture",
@@ -721,10 +808,12 @@ def _validate_checkpoint(checkpoint):
     ):
         if checkpoint.get(key) != metadata[key]:
             raise ValueError(f"检查点字段{key}与当前网络定义不一致")
-    for key in ("curve", "weight", "bias", "layer_output_divisor", "diode_input_scale"):
+    divisor_keys = ("layer_output_divisors", "final_layer_raw_upper_V", "input_noise_hard_limit_V") \
+        if architecture == ARCHITECTURE else ("layer_output_divisor",)
+    for key in ("curve", "weight", "bias", "diode_input_scale", *divisor_keys):
         if checkpoint.get(key) != metadata[key]:
             raise ValueError(f"检查点字段{key}与当前物理定义或I–V表不一致")
-    if architecture == _SHIFTED_ARCHITECTURES.get(layer_count):
+    if shifted_basis:
         for key in ("basis_shifts_V", "basis_left_extension", "resistance_axes", "basis_sum_max_mA"):
             if checkpoint.get(key) != metadata[key]:
                 raise ValueError(f"检查点字段{key}与平移基函数定义不一致")
@@ -739,7 +828,8 @@ def load_predictor(path, quantized=False):
     checkpoint = torch.load(Path(path), map_location="cpu", weights_only=True)
     layer_count = _validate_checkpoint(checkpoint)
     input_levels_v = validate_input_levels(checkpoint.get("input_levels_V", INPUT_LEVELS_V))
-    model = make_model(layer_count=layer_count, architecture=checkpoint["architecture"])
+    model = make_model(layer_count=layer_count, architecture=checkpoint["architecture"],
+                       input_levels_v=input_levels_v)
     model.load_state_dict(checkpoint["state_dict"])
     model.eval()
 
