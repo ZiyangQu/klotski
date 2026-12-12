@@ -1,0 +1,33 @@
+{
+  "number": 22,
+  "why": "比较下降段位置电压整体反排后的训练效果。",
+  "comparison_commit": "f7b57dd",
+  "config_changes_from_previous": {
+    "INPUT_POSITION_LEVELS_V": {
+      "before": "(0.1, 0.012, 0.166, 0.034, 0.194, 0.078, 0.122, 0.056, 0.144)",
+      "after": "(0.392, 0.278, 0.354, 0.254, 0.476, 0.23, 0.326, 0.204, 0.302)"
+    }
+  },
+  "config_changes_from_baseline": {
+    "INPUT_POSITION_LEVELS_V": {
+      "before": "klotski.INPUT_LEVELS_V",
+      "after": "(0.392, 0.278, 0.354, 0.254, 0.476, 0.23, 0.326, 0.204, 0.302)"
+    },
+    "EPOCHS": {
+      "before": "1200",
+      "after": "160"
+    },
+    "LR_PATIENCE": {
+      "before": "25",
+      "after": "8"
+    },
+    "WEIGHT_INIT_LOGIT_STD": {
+      "before": "2.5",
+      "after": "0.6"
+    },
+    "EARLY_STOPPING_EVALUATIONS": {
+      "before": "30",
+      "after": "11"
+    }
+  }
+}

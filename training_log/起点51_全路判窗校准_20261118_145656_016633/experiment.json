@@ -1,0 +1,81 @@
+{
+  "number": 51,
+  "why": "用带噪训练样本直接校准八路判定窗，从较小步长微调。",
+  "baseline_commit": "9ef4bab",
+  "config_changes_from_previous": {
+    "INPUT_POSITION_LEVELS_V": {
+      "before": "(0.354, 0.278, 0.392, 0.23, 0.326, 0.204, 0.476, 0.254, 0.302)",
+      "after": "(0.166, 0.012, 0.1, 0.078, 0.194, 0.034, 0.144, 0.056, 0.122)"
+    },
+    "EPOCHS": {
+      "before": "270",
+      "after": "110"
+    },
+    "BATCH_SIZE": {
+      "before": "6",
+      "after": "12"
+    },
+    "LEARNING_RATE": {
+      "before": "0.012",
+      "after": "0.001"
+    },
+    "DECODE_LOSS_WEIGHT": {
+      "before": "0.8",
+      "after": "0"
+    },
+    "DECODE_HIT_LOSS_WEIGHT": {
+      "before": "0.15",
+      "after": "0.55"
+    },
+    "INITIALIZATION_SEED": {
+      "before": "211",
+      "after": "42"
+    },
+    "BOARD_VOLTAGE_VARIATION_WEIGHT": {
+      "before": "2",
+      "after": "0"
+    },
+    "TABLE_FEATURE_INIT_WINDOW_FIT": {
+      "before": "False",
+      "after": "True"
+    }
+  },
+  "config_changes_from_baseline": {
+    "EPOCHS": {
+      "before": "160",
+      "after": "110"
+    },
+    "BATCH_SIZE": {
+      "before": "6",
+      "after": "12"
+    },
+    "LEARNING_RATE": {
+      "before": "0.01",
+      "after": "0.001"
+    },
+    "DECODE_HIT_LOSS_WEIGHT": {
+      "before": "0.35",
+      "after": "0.55"
+    },
+    "INITIALIZATION_SEED": {
+      "before": "None",
+      "after": "42"
+    },
+    "BOARD_VOLTAGE_VARIATION_WEIGHT": {
+      "before": "0.0",
+      "after": "0"
+    },
+    "UPDATE_PHYSICAL_PARAMETERS": {
+      "before": "False",
+      "after": "True"
+    },
+    "TABLE_FEATURE_INIT_CANDIDATES": {
+      "before": "0",
+      "after": "20000"
+    },
+    "TABLE_FEATURE_INIT_WINDOW_FIT": {
+      "before": "False",
+      "after": "True"
+    }
+  }
+}

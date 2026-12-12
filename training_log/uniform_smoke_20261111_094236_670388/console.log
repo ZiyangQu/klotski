@@ -1,0 +1,114 @@
+本次训练日志：D:\Neural\klotski\traning_log\uniform_smoke_20261111_094236_670388
+正在构造棋盘监督查表…
+{"supervision_rows": 104, "full_distance_table_size": 181440, "device": "cpu", "run_name": "uniform_smoke", "epochs": 1, "batch_size": 64, "learning_rate": 0.01, "adam_betas": [0.9, 0.999], "adam_epsilon": 1e-08, "weight_decay": 0.0, "lr_patience": 10, "lr_reduction_factor": 0.5, "min_learning_rate": 1e-06, "input_noise_std_V": 0.003, "input_noise_hard_limit_V": 0.01, "metric_interval": 5, "robustness_trials": 1, "quantized_training": true, "layers": 5, "parameters_per_layer": 72, "trainable_parameters": 360}
+{"validation_clean": {"mse_V2": 0.2660371462504069, "max_absolute_error_V": 0.794342041015625, "channel_accuracy": 0.03125, "full_8_accuracy": 0.0, "rejection_rate": 0.020833333333333332, "sample_count": 12, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "validation_noisy": {"mse_V2": 0.26605995496114093, "max_absolute_error_V": 0.7949188351631165, "channel_accuracy": 0.03125, "full_8_accuracy": 0.0, "rejection_rate": 0.020833333333333332, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.003, "input_noise_limit_V": 0.01, "trials": 2}, "epoch": 1, "epoch_train_mse_V2": 0.2691639753488394, "epoch_noise_max_abs_V": 0.009304817765951157, "learning_rate": 0.01, "clean": {"mse_V2": 0.25944289794334996, "max_absolute_error_V": 0.7993249297142029, "channel_accuracy": 0.039663461538461536, "full_8_accuracy": 0.0, "rejection_rate": 0.026442307692307692, "sample_count": 104, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.25945284274908215, "max_absolute_error_V": 0.799333930015564, "channel_accuracy": 0.039663461538461536, "full_8_accuracy": 0.0, "rejection_rate": 0.025841346153846152, "sample_count": 208, "quantized_parameters": true, "input_noise_std_V": 0.003, "input_noise_limit_V": 0.01, "trials": 2}, "best_epoch": 1}
+{
+  "validation_clean_u8": {
+    "mse_V2": 0.2660371462504069,
+    "max_absolute_error_V": 0.794342041015625,
+    "channel_accuracy": 0.03125,
+    "full_8_accuracy": 0.0,
+    "rejection_rate": 0.020833333333333332,
+    "sample_count": 12,
+    "quantized_parameters": true,
+    "input_noise_std_V": 0.0,
+    "input_noise_limit_V": 0.0,
+    "trials": 1
+  },
+  "validation_noisy_u8": {
+    "mse_V2": 0.2659599184989929,
+    "max_absolute_error_V": 0.7940446734428406,
+    "channel_accuracy": 0.03125,
+    "full_8_accuracy": 0.0,
+    "rejection_rate": 0.03125,
+    "sample_count": 12,
+    "quantized_parameters": true,
+    "input_noise_std_V": 0.003,
+    "input_noise_limit_V": 0.01,
+    "trials": 1
+  },
+  "test_clean_u8": {
+    "mse_V2": 0.26377594470977783,
+    "max_absolute_error_V": 0.7946830987930298,
+    "channel_accuracy": 0.07291666666666667,
+    "full_8_accuracy": 0.0,
+    "rejection_rate": 0.03125,
+    "sample_count": 12,
+    "quantized_parameters": true,
+    "input_noise_std_V": 0.0,
+    "input_noise_limit_V": 0.0,
+    "trials": 1
+  },
+  "test_noisy_u8": {
+    "mse_V2": 0.26375003655751544,
+    "max_absolute_error_V": 0.7944138050079346,
+    "channel_accuracy": 0.07291666666666667,
+    "full_8_accuracy": 0.0,
+    "rejection_rate": 0.03125,
+    "sample_count": 12,
+    "quantized_parameters": true,
+    "input_noise_std_V": 0.003,
+    "input_noise_limit_V": 0.01,
+    "trials": 1
+  },
+  "train_noisy_u8": {
+    "mse_V2": 0.2594767717214731,
+    "max_absolute_error_V": 0.7989987134933472,
+    "channel_accuracy": 0.038461538461538464,
+    "full_8_accuracy": 0.0,
+    "rejection_rate": 0.030048076923076924,
+    "sample_count": 104,
+    "quantized_parameters": true,
+    "input_noise_std_V": 0.003,
+    "input_noise_limit_V": 0.01,
+    "trials": 1
+  },
+  "epochs_completed": 1,
+  "split": {
+    "train": 104,
+    "validation": 12,
+    "test": 12
+  },
+  "status": "TRAINING_COMPLETE",
+  "best_epoch": 1,
+  "clean_float": {
+    "mse_V2": 0.2600898009080153,
+    "max_absolute_error_V": 0.8000575304031372,
+    "channel_accuracy": 0.036057692307692304,
+    "full_8_accuracy": 0.0,
+    "rejection_rate": 0.12379807692307693,
+    "sample_count": 104,
+    "quantized_parameters": false,
+    "input_noise_std_V": 0.0,
+    "input_noise_limit_V": 0.0,
+    "trials": 1
+  },
+  "bounded_noise_float": {
+    "mse_V2": 0.2601162837101863,
+    "max_absolute_error_V": 0.8002081513404846,
+    "channel_accuracy": 0.036057692307692304,
+    "full_8_accuracy": 0.0,
+    "rejection_rate": 0.12379807692307693,
+    "sample_count": 104,
+    "quantized_parameters": false,
+    "input_noise_std_V": 0.003,
+    "input_noise_limit_V": 0.01,
+    "trials": 1
+  },
+  "clean_u8": {
+    "mse_V2": 0.25944289794334996,
+    "max_absolute_error_V": 0.7993249297142029,
+    "channel_accuracy": 0.039663461538461536,
+    "full_8_accuracy": 0.0,
+    "rejection_rate": 0.026442307692307692,
+    "sample_count": 104,
+    "quantized_parameters": true,
+    "input_noise_std_V": 0.0,
+    "input_noise_limit_V": 0.0,
+    "trials": 1
+  },
+  "checkpoint": "D:\\Neural\\klotski\\traning_log\\uniform_smoke_20261111_094236_670388\\best_model.pt",
+  "export": "D:\\Neural\\klotski\\traning_log\\uniform_smoke_20261111_094236_670388\\parameters.json",
+  "log_directory": "D:\\Neural\\klotski\\traning_log\\uniform_smoke_20261111_094236_670388",
+  "elapsed_seconds": 0.075
+}

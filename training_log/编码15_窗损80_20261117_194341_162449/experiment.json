@@ -1,0 +1,41 @@
+{
+  "number": 15,
+  "why": "加大八路判定窗损失，使训练更接近通过判窗的要求。",
+  "comparison_commit": "f7b57dd",
+  "config_changes_from_previous": {
+    "BATCH_SIZE": {
+      "before": "24",
+      "after": "8"
+    },
+    "LEARNING_RATE": {
+      "before": "0.02",
+      "after": "0.01"
+    },
+    "DECODE_LOSS_WEIGHT": {
+      "before": "0",
+      "after": "0.8"
+    }
+  },
+  "config_changes_from_baseline": {
+    "INPUT_POSITION_LEVELS_V": {
+      "before": "klotski.INPUT_LEVELS_V",
+      "after": "(0.166, 0.012, 0.1, 0.078, 0.194, 0.034, 0.144, 0.056, 0.122)"
+    },
+    "EPOCHS": {
+      "before": "1200",
+      "after": "160"
+    },
+    "LR_PATIENCE": {
+      "before": "25",
+      "after": "8"
+    },
+    "DECODE_LOSS_WEIGHT": {
+      "before": "0",
+      "after": "0.8"
+    },
+    "EARLY_STOPPING_EVALUATIONS": {
+      "before": "30",
+      "after": "11"
+    }
+  }
+}

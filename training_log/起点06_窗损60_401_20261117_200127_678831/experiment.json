@@ -1,0 +1,45 @@
+{
+  "number": 6,
+  "why": "让优化更接近实际判窗，同时减弱命中项。",
+  "comparison_commit": "9ef4bab",
+  "config_changes_from_previous": {
+    "LEARNING_RATE": {
+      "before": "0.02",
+      "after": "0.01"
+    },
+    "WEIGHT_INIT_LOGIT_STD": {
+      "before": "2.5",
+      "after": "0.6"
+    },
+    "DECODE_LOSS_WEIGHT": {
+      "before": "0",
+      "after": "0.6"
+    },
+    "DECODE_HIT_LOSS_WEIGHT": {
+      "before": "0.35",
+      "after": "0.20"
+    },
+    "INITIALIZATION_SEED": {
+      "before": "307",
+      "after": "401"
+    }
+  },
+  "config_changes_from_baseline": {
+    "DECODE_LOSS_WEIGHT": {
+      "before": "0",
+      "after": "0.6"
+    },
+    "DECODE_HIT_LOSS_WEIGHT": {
+      "before": "0.35",
+      "after": "0.20"
+    },
+    "EARLY_STOPPING_EVALUATIONS": {
+      "before": "11",
+      "after": "8"
+    },
+    "INITIALIZATION_SEED": {
+      "before": "None",
+      "after": "401"
+    }
+  }
+}

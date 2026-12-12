@@ -1,0 +1,49 @@
+{
+  "number": 30,
+  "why": "同时优化跨棋盘电压差和绝对判定窗。",
+  "baseline_commit": "9ef4bab",
+  "config_changes_from_previous": {
+    "LEARNING_RATE": {
+      "before": "0.015",
+      "after": "0.01"
+    },
+    "WEIGHT_INIT_LOGIT_STD": {
+      "before": "1.0",
+      "after": "0.6"
+    },
+    "DECODE_LOSS_WEIGHT": {
+      "before": "0",
+      "after": "0.65"
+    },
+    "DECODE_HIT_LOSS_WEIGHT": {
+      "before": "0.35",
+      "after": "0.2"
+    },
+    "INITIALIZATION_SEED": {
+      "before": "83",
+      "after": "31"
+    },
+    "BOARD_VOLTAGE_VARIATION_WEIGHT": {
+      "before": "32",
+      "after": "8"
+    }
+  },
+  "config_changes_from_baseline": {
+    "DECODE_LOSS_WEIGHT": {
+      "before": "0",
+      "after": "0.65"
+    },
+    "DECODE_HIT_LOSS_WEIGHT": {
+      "before": "0.35",
+      "after": "0.2"
+    },
+    "INITIALIZATION_SEED": {
+      "before": "None",
+      "after": "31"
+    },
+    "BOARD_VOLTAGE_VARIATION_WEIGHT": {
+      "before": "0.0",
+      "after": "8"
+    }
+  }
+}

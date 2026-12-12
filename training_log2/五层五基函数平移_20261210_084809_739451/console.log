@@ -1,0 +1,470 @@
+本次训练日志：D:\Neural\klotski\training_log2\五层五基函数平移_20261210_084809_739451
+正在构造棋盘监督查表…
+{"supervision_rows": 24, "full_distance_table_size": 181440, "device": "cuda", "run_name": "五层五基函数平移", "epochs": 160, "batch_size": 6, "learning_rate": 0.01, "adam_betas": [0.9, 0.99], "adam_epsilon": 1e-08, "weight_decay": 0.0, "lr_patience": 8, "lr_reduction_factor": 0.5, "min_learning_rate": 1e-06, "input_noise_std_V": 0.001, "input_noise_hard_limit_V": 0.01, "metric_interval": 10, "robustness_trials": 20, "quantized_training": true, "layers": 5, "parameters_per_layer": 328, "trainable_parameters": 1640}
+{"validation_clean": {"mse_V2": 0.02531463901201884, "max_absolute_error_V": 0.41789186000823975, "channel_accuracy": 0.0, "full_8_accuracy": 0.0, "rejection_rate": 0.375, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.025314797461032868, "max_absolute_error_V": 0.41789358854293823, "channel_accuracy": 0.0, "full_8_accuracy": 0.0, "rejection_rate": 0.375, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 1, "epoch_train_mse_V2": 0.024908294280370075, "epoch_noise_max_abs_V": 0.0032935948111116886, "learning_rate": 0.01, "clean": {"mse_V2": 0.023737170733511448, "max_absolute_error_V": 0.4178244173526764, "channel_accuracy": 0.0, "full_8_accuracy": 0.0, "rejection_rate": 0.375, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.02373727528999249, "max_absolute_error_V": 0.41782575845718384, "channel_accuracy": 0.0, "full_8_accuracy": 0.0, "rejection_rate": 0.375, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 1}
+{"epoch": 2, "epoch_train_mse_V2": 0.023011913833518822, "epoch_noise_max_abs_V": 0.004040984436869621, "learning_rate": 0.01}
+{"epoch": 3, "epoch_train_mse_V2": 0.021286375510195892, "epoch_noise_max_abs_V": 0.00313208787702024, "learning_rate": 0.01}
+{"epoch": 4, "epoch_train_mse_V2": 0.019661227862040203, "epoch_noise_max_abs_V": 0.0029006029944866896, "learning_rate": 0.01}
+{"epoch": 5, "epoch_train_mse_V2": 0.01814135629683733, "epoch_noise_max_abs_V": 0.0030271909199655056, "learning_rate": 0.01}
+{"epoch": 6, "epoch_train_mse_V2": 0.01679571035007636, "epoch_noise_max_abs_V": 0.002781627932563424, "learning_rate": 0.01}
+{"epoch": 7, "epoch_train_mse_V2": 0.015688147706290085, "epoch_noise_max_abs_V": 0.0023825045209378004, "learning_rate": 0.01}
+{"epoch": 8, "epoch_train_mse_V2": 0.014703635436793169, "epoch_noise_max_abs_V": 0.003344984259456396, "learning_rate": 0.01}
+{"epoch": 9, "epoch_train_mse_V2": 0.013831697714825472, "epoch_noise_max_abs_V": 0.0033491181675344706, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.013672027736902237, "max_absolute_error_V": 0.40047240257263184, "channel_accuracy": 0.0, "full_8_accuracy": 0.0, "rejection_rate": 0.125, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.013672122731804848, "max_absolute_error_V": 0.4004739224910736, "channel_accuracy": 0.0, "full_8_accuracy": 0.0, "rejection_rate": 0.125, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 10, "epoch_train_mse_V2": 0.01297786987076203, "epoch_noise_max_abs_V": 0.0025586646515876055, "learning_rate": 0.01, "clean": {"mse_V2": 0.012467365867147842, "max_absolute_error_V": 0.4004547894001007, "channel_accuracy": 0.020833333333333332, "full_8_accuracy": 0.0, "rejection_rate": 0.125, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.012467408304413159, "max_absolute_error_V": 0.40045663714408875, "channel_accuracy": 0.020833333333333332, "full_8_accuracy": 0.0, "rejection_rate": 0.125, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 10}
+{"epoch": 11, "epoch_train_mse_V2": 0.012133247219026089, "epoch_noise_max_abs_V": 0.0035067687276750803, "learning_rate": 0.01}
+{"epoch": 12, "epoch_train_mse_V2": 0.01129677053540945, "epoch_noise_max_abs_V": 0.003145699156448245, "learning_rate": 0.01}
+{"epoch": 13, "epoch_train_mse_V2": 0.01055668892028431, "epoch_noise_max_abs_V": 0.0035816533491015434, "learning_rate": 0.01}
+{"epoch": 14, "epoch_train_mse_V2": 0.009925510579099258, "epoch_noise_max_abs_V": 0.002681554527953267, "learning_rate": 0.01}
+{"epoch": 15, "epoch_train_mse_V2": 0.00941457444181045, "epoch_noise_max_abs_V": 0.002754204673692584, "learning_rate": 0.01}
+{"epoch": 16, "epoch_train_mse_V2": 0.00893385149538517, "epoch_noise_max_abs_V": 0.002811923623085022, "learning_rate": 0.01}
+{"epoch": 17, "epoch_train_mse_V2": 0.008480041132618984, "epoch_noise_max_abs_V": 0.002806107047945261, "learning_rate": 0.01}
+{"epoch": 18, "epoch_train_mse_V2": 0.008134297095239162, "epoch_noise_max_abs_V": 0.002613384509459138, "learning_rate": 0.01}
+{"epoch": 19, "epoch_train_mse_V2": 0.00791343511082232, "epoch_noise_max_abs_V": 0.003168599447235465, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.008692096918821335, "max_absolute_error_V": 0.3985999524593353, "channel_accuracy": 0.5, "full_8_accuracy": 0.0, "rejection_rate": 0.375, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.008692077609399955, "max_absolute_error_V": 0.39860010147094727, "channel_accuracy": 0.5, "full_8_accuracy": 0.0, "rejection_rate": 0.375, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 20, "epoch_train_mse_V2": 0.007709458004683256, "epoch_noise_max_abs_V": 0.0029042901005595922, "learning_rate": 0.01, "clean": {"mse_V2": 0.007531513848031561, "max_absolute_error_V": 0.39860138297080994, "channel_accuracy": 0.5208333333333334, "full_8_accuracy": 0.0, "rejection_rate": 0.375, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.0075314768745253485, "max_absolute_error_V": 0.3986024260520935, "channel_accuracy": 0.5208333333333334, "full_8_accuracy": 0.0, "rejection_rate": 0.375, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 20}
+{"epoch": 21, "epoch_train_mse_V2": 0.007451432369028528, "epoch_noise_max_abs_V": 0.0030266642570495605, "learning_rate": 0.01}
+{"epoch": 22, "epoch_train_mse_V2": 0.007270867004990578, "epoch_noise_max_abs_V": 0.004020628985017538, "learning_rate": 0.01}
+{"epoch": 23, "epoch_train_mse_V2": 0.007222285959869623, "epoch_noise_max_abs_V": 0.0023182521108537912, "learning_rate": 0.01}
+{"epoch": 24, "epoch_train_mse_V2": 0.007316018454730511, "epoch_noise_max_abs_V": 0.0027900785207748413, "learning_rate": 0.01}
+{"epoch": 25, "epoch_train_mse_V2": 0.007428312053283055, "epoch_noise_max_abs_V": 0.003427620744332671, "learning_rate": 0.01}
+{"epoch": 26, "epoch_train_mse_V2": 0.007461405514429013, "epoch_noise_max_abs_V": 0.0028983913362026215, "learning_rate": 0.01}
+{"epoch": 27, "epoch_train_mse_V2": 0.0074102360134323435, "epoch_noise_max_abs_V": 0.0029504955746233463, "learning_rate": 0.01}
+{"epoch": 28, "epoch_train_mse_V2": 0.007357167157654961, "epoch_noise_max_abs_V": 0.0034299655817449093, "learning_rate": 0.01}
+{"epoch": 29, "epoch_train_mse_V2": 0.007344384988149007, "epoch_noise_max_abs_V": 0.0024949307553470135, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.008525821069876352, "max_absolute_error_V": 0.39869633316993713, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.008525856646398704, "max_absolute_error_V": 0.39869752526283264, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 30, "epoch_train_mse_V2": 0.007350319996476173, "epoch_noise_max_abs_V": 0.0029424536041915417, "learning_rate": 0.01, "clean": {"mse_V2": 0.007361402812724312, "max_absolute_error_V": 0.398654967546463, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.007361393879788617, "max_absolute_error_V": 0.39865565299987793, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 30}
+{"epoch": 31, "epoch_train_mse_V2": 0.0073713138699531555, "epoch_noise_max_abs_V": 0.002419067081063986, "learning_rate": 0.01}
+{"epoch": 32, "epoch_train_mse_V2": 0.00740285210000972, "epoch_noise_max_abs_V": 0.0040547712706029415, "learning_rate": 0.01}
+{"epoch": 33, "epoch_train_mse_V2": 0.007389112996558349, "epoch_noise_max_abs_V": 0.0030453980434685946, "learning_rate": 0.01}
+{"epoch": 34, "epoch_train_mse_V2": 0.007367097772657871, "epoch_noise_max_abs_V": 0.002781742485240102, "learning_rate": 0.01}
+{"epoch": 35, "epoch_train_mse_V2": 0.007360071099052827, "epoch_noise_max_abs_V": 0.003084766212850809, "learning_rate": 0.01}
+{"epoch": 36, "epoch_train_mse_V2": 0.00736197301497062, "epoch_noise_max_abs_V": 0.0026911126915365458, "learning_rate": 0.01}
+{"epoch": 37, "epoch_train_mse_V2": 0.007369928682843844, "epoch_noise_max_abs_V": 0.0032035571057349443, "learning_rate": 0.01}
+{"epoch": 38, "epoch_train_mse_V2": 0.0073832084114352865, "epoch_noise_max_abs_V": 0.0022439993917942047, "learning_rate": 0.01}
+{"epoch": 39, "epoch_train_mse_V2": 0.007380295777693391, "epoch_noise_max_abs_V": 0.0026401150971651077, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.008543976272145907, "max_absolute_error_V": 0.3990248441696167, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.008544005391498407, "max_absolute_error_V": 0.39902588725090027, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 40, "epoch_train_mse_V2": 0.007370437650630872, "epoch_noise_max_abs_V": 0.0038108297158032656, "learning_rate": 0.01, "clean": {"mse_V2": 0.007372577829907338, "max_absolute_error_V": 0.39898234605789185, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.007372564224836727, "max_absolute_error_V": 0.3989824652671814, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 30}
+{"epoch": 41, "epoch_train_mse_V2": 0.00737169140484184, "epoch_noise_max_abs_V": 0.002621079795062542, "learning_rate": 0.01}
+{"epoch": 42, "epoch_train_mse_V2": 0.007384742998207609, "epoch_noise_max_abs_V": 0.00284255831502378, "learning_rate": 0.01}
+{"epoch": 43, "epoch_train_mse_V2": 0.007387278135865927, "epoch_noise_max_abs_V": 0.0028860513120889664, "learning_rate": 0.01}
+{"epoch": 44, "epoch_train_mse_V2": 0.007368271394322316, "epoch_noise_max_abs_V": 0.002463302109390497, "learning_rate": 0.01}
+{"epoch": 45, "epoch_train_mse_V2": 0.007368257734924555, "epoch_noise_max_abs_V": 0.002783562056720257, "learning_rate": 0.01}
+{"epoch": 46, "epoch_train_mse_V2": 0.0073846336066101985, "epoch_noise_max_abs_V": 0.002850406104698777, "learning_rate": 0.01}
+{"epoch": 47, "epoch_train_mse_V2": 0.007389739000548919, "epoch_noise_max_abs_V": 0.0030430257320404053, "learning_rate": 0.01}
+{"epoch": 48, "epoch_train_mse_V2": 0.007372701074928045, "epoch_noise_max_abs_V": 0.0031077784951776266, "learning_rate": 0.01}
+{"epoch": 49, "epoch_train_mse_V2": 0.007362282524506251, "epoch_noise_max_abs_V": 0.003670681733638048, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.008531764149665833, "max_absolute_error_V": 0.3988085687160492, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.008531792089343071, "max_absolute_error_V": 0.398809552192688, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 50, "epoch_train_mse_V2": 0.007361236959695816, "epoch_noise_max_abs_V": 0.003070400096476078, "learning_rate": 0.01, "clean": {"mse_V2": 0.007365032332018018, "max_absolute_error_V": 0.39876678586006165, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.007365021823594968, "max_absolute_error_V": 0.3987671136856079, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 30}
+{"epoch": 51, "epoch_train_mse_V2": 0.00738373879964153, "epoch_noise_max_abs_V": 0.0032918578945100307, "learning_rate": 0.01}
+{"epoch": 52, "epoch_train_mse_V2": 0.0073895487779130535, "epoch_noise_max_abs_V": 0.003670507576316595, "learning_rate": 0.01}
+{"epoch": 53, "epoch_train_mse_V2": 0.007377364284669359, "epoch_noise_max_abs_V": 0.002755149733275175, "learning_rate": 0.01}
+{"epoch": 54, "epoch_train_mse_V2": 0.007361778523772955, "epoch_noise_max_abs_V": 0.0033460077829658985, "learning_rate": 0.01}
+{"epoch": 55, "epoch_train_mse_V2": 0.00736140226945281, "epoch_noise_max_abs_V": 0.003117470070719719, "learning_rate": 0.01}
+{"epoch": 56, "epoch_train_mse_V2": 0.007370772150655587, "epoch_noise_max_abs_V": 0.0033570926170796156, "learning_rate": 0.01}
+{"epoch": 57, "epoch_train_mse_V2": 0.007396014096836249, "epoch_noise_max_abs_V": 0.002808955730870366, "learning_rate": 0.01}
+{"epoch": 58, "epoch_train_mse_V2": 0.007374858483672142, "epoch_noise_max_abs_V": 0.0027467175386846066, "learning_rate": 0.01}
+{"epoch": 59, "epoch_train_mse_V2": 0.007362924826641877, "epoch_noise_max_abs_V": 0.0028886382933706045, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.008531273653109869, "max_absolute_error_V": 0.3987995386123657, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.008531302834550539, "max_absolute_error_V": 0.3988005518913269, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 60, "epoch_train_mse_V2": 0.007364272605627775, "epoch_noise_max_abs_V": 0.0029306202195584774, "learning_rate": 0.01, "clean": {"mse_V2": 0.007364682309950392, "max_absolute_error_V": 0.39875704050064087, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.007364666811190546, "max_absolute_error_V": 0.39875733852386475, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 30}
+{"epoch": 61, "epoch_train_mse_V2": 0.007367033200959365, "epoch_noise_max_abs_V": 0.002540533198043704, "learning_rate": 0.01}
+{"epoch": 62, "epoch_train_mse_V2": 0.0073797341125706835, "epoch_noise_max_abs_V": 0.0031596228946000338, "learning_rate": 0.01}
+{"epoch": 63, "epoch_train_mse_V2": 0.007398691959679127, "epoch_noise_max_abs_V": 0.0030787033028900623, "learning_rate": 0.01}
+{"epoch": 64, "epoch_train_mse_V2": 0.007367085199803114, "epoch_noise_max_abs_V": 0.002763713477179408, "learning_rate": 0.01}
+{"epoch": 65, "epoch_train_mse_V2": 0.007359394726033012, "epoch_noise_max_abs_V": 0.0028140076901763678, "learning_rate": 0.01}
+{"epoch": 66, "epoch_train_mse_V2": 0.007359881419688463, "epoch_noise_max_abs_V": 0.002490180777385831, "learning_rate": 0.01}
+{"epoch": 67, "epoch_train_mse_V2": 0.0073990013139943285, "epoch_noise_max_abs_V": 0.0030193300917744637, "learning_rate": 0.01}
+{"epoch": 68, "epoch_train_mse_V2": 0.0073817224862674875, "epoch_noise_max_abs_V": 0.003082111245021224, "learning_rate": 0.01}
+{"epoch": 69, "epoch_train_mse_V2": 0.007368134645124276, "epoch_noise_max_abs_V": 0.0028020725585520267, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.008523602038621902, "max_absolute_error_V": 0.39866387844085693, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.008523630909621716, "max_absolute_error_V": 0.3986648917198181, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 70, "epoch_train_mse_V2": 0.007359855963538091, "epoch_noise_max_abs_V": 0.0033473828807473183, "learning_rate": 0.01, "clean": {"mse_V2": 0.0073598498323311405, "max_absolute_error_V": 0.3986192047595978, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.007359830460821589, "max_absolute_error_V": 0.3986194431781769, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 70}
+{"epoch": 71, "epoch_train_mse_V2": 0.007366544178997477, "epoch_noise_max_abs_V": 0.0027592633850872517, "learning_rate": 0.01}
+{"epoch": 72, "epoch_train_mse_V2": 0.007397964596748352, "epoch_noise_max_abs_V": 0.002996616531163454, "learning_rate": 0.01}
+{"epoch": 73, "epoch_train_mse_V2": 0.007381125586107373, "epoch_noise_max_abs_V": 0.0026790339034050703, "learning_rate": 0.01}
+{"epoch": 74, "epoch_train_mse_V2": 0.007362466072663665, "epoch_noise_max_abs_V": 0.0031760535202920437, "learning_rate": 0.01}
+{"epoch": 75, "epoch_train_mse_V2": 0.007366562999474506, "epoch_noise_max_abs_V": 0.0031244459096342325, "learning_rate": 0.01}
+{"epoch": 76, "epoch_train_mse_V2": 0.007371956172088782, "epoch_noise_max_abs_V": 0.002964157611131668, "learning_rate": 0.01}
+{"epoch": 77, "epoch_train_mse_V2": 0.0073801446706056595, "epoch_noise_max_abs_V": 0.002388728316873312, "learning_rate": 0.01}
+{"epoch": 78, "epoch_train_mse_V2": 0.007390181999653578, "epoch_noise_max_abs_V": 0.003174692625179887, "learning_rate": 0.01}
+{"epoch": 79, "epoch_train_mse_V2": 0.007366510573774576, "epoch_noise_max_abs_V": 0.002676002448424697, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.008543115109205246, "max_absolute_error_V": 0.3990122377872467, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.008543147084613642, "max_absolute_error_V": 0.39901331067085266, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 80, "epoch_train_mse_V2": 0.007370034038710098, "epoch_noise_max_abs_V": 0.0030623958446085453, "learning_rate": 0.01, "clean": {"mse_V2": 0.007371764707689484, "max_absolute_error_V": 0.39895927906036377, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.007371751870959997, "max_absolute_error_V": 0.3989596664905548, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 70}
+{"epoch": 81, "epoch_train_mse_V2": 0.007366292333851258, "epoch_noise_max_abs_V": 0.0031025721691548824, "learning_rate": 0.01}
+{"epoch": 82, "epoch_train_mse_V2": 0.007375052974869807, "epoch_noise_max_abs_V": 0.0038795974105596542, "learning_rate": 0.01}
+{"epoch": 83, "epoch_train_mse_V2": 0.00738438048089544, "epoch_noise_max_abs_V": 0.002715339418500662, "learning_rate": 0.01}
+{"epoch": 84, "epoch_train_mse_V2": 0.007376401840398709, "epoch_noise_max_abs_V": 0.00327301025390625, "learning_rate": 0.01}
+{"epoch": 85, "epoch_train_mse_V2": 0.007368720912684997, "epoch_noise_max_abs_V": 0.0027309737633913755, "learning_rate": 0.01}
+{"epoch": 86, "epoch_train_mse_V2": 0.007375858956947923, "epoch_noise_max_abs_V": 0.002844422124326229, "learning_rate": 0.01}
+{"epoch": 87, "epoch_train_mse_V2": 0.007398029711718361, "epoch_noise_max_abs_V": 0.002768018515780568, "learning_rate": 0.01}
+{"epoch": 88, "epoch_train_mse_V2": 0.00736714550293982, "epoch_noise_max_abs_V": 0.003183420980349183, "learning_rate": 0.01}
+{"epoch": 89, "epoch_train_mse_V2": 0.0073585594072937965, "epoch_noise_max_abs_V": 0.0037316821981221437, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.008566312491893768, "max_absolute_error_V": 0.39942097663879395, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.008566346019506454, "max_absolute_error_V": 0.3994221091270447, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 90, "epoch_train_mse_V2": 0.0073657579099138575, "epoch_noise_max_abs_V": 0.0030421512201428413, "learning_rate": 0.01, "clean": {"mse_V2": 0.007386247161775827, "max_absolute_error_V": 0.3993685841560364, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.007386220603560408, "max_absolute_error_V": 0.39936891198158264, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 70}
+{"epoch": 91, "epoch_train_mse_V2": 0.0074007601554815965, "epoch_noise_max_abs_V": 0.0027625677175819874, "learning_rate": 0.01}
+{"epoch": 92, "epoch_train_mse_V2": 0.00738161732442677, "epoch_noise_max_abs_V": 0.003090975107625127, "learning_rate": 0.01}
+{"epoch": 93, "epoch_train_mse_V2": 0.007368550635874271, "epoch_noise_max_abs_V": 0.0037448927760124207, "learning_rate": 0.01}
+{"epoch": 94, "epoch_train_mse_V2": 0.007355794232959549, "epoch_noise_max_abs_V": 0.002594276797026396, "learning_rate": 0.01}
+{"epoch": 95, "epoch_train_mse_V2": 0.007370195972422759, "epoch_noise_max_abs_V": 0.0027417263481765985, "learning_rate": 0.01}
+{"epoch": 96, "epoch_train_mse_V2": 0.007418382408407827, "epoch_noise_max_abs_V": 0.0031509597320109606, "learning_rate": 0.01}
+{"epoch": 97, "epoch_train_mse_V2": 0.007361045340076089, "epoch_noise_max_abs_V": 0.004256017971783876, "learning_rate": 0.01}
+{"epoch": 98, "epoch_train_mse_V2": 0.007333697828774651, "epoch_noise_max_abs_V": 0.0029773241840302944, "learning_rate": 0.01}
+{"epoch": 99, "epoch_train_mse_V2": 0.007341863587498665, "epoch_noise_max_abs_V": 0.0038154779467731714, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.008622363209724426, "max_absolute_error_V": 0.400415301322937, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.00862240418791771, "max_absolute_error_V": 0.40041670203208923, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 100, "epoch_train_mse_V2": 0.007399155603100856, "epoch_noise_max_abs_V": 0.0029617224354296923, "learning_rate": 0.01, "clean": {"mse_V2": 0.007420789062355955, "max_absolute_error_V": 0.40034693479537964, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.007420761122678717, "max_absolute_error_V": 0.40034711360931396, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 70}
+{"epoch": 101, "epoch_train_mse_V2": 0.007387845388924082, "epoch_noise_max_abs_V": 0.00254046986810863, "learning_rate": 0.01}
+{"epoch": 102, "epoch_train_mse_V2": 0.007352605811320245, "epoch_noise_max_abs_V": 0.0029753325507044792, "learning_rate": 0.01}
+{"epoch": 103, "epoch_train_mse_V2": 0.007350239437073469, "epoch_noise_max_abs_V": 0.0031800728756934404, "learning_rate": 0.01}
+{"epoch": 104, "epoch_train_mse_V2": 0.007354157821585734, "epoch_noise_max_abs_V": 0.003025577636435628, "learning_rate": 0.01}
+{"epoch": 105, "epoch_train_mse_V2": 0.007385092554613948, "epoch_noise_max_abs_V": 0.0025976162869483232, "learning_rate": 0.01}
+{"epoch": 106, "epoch_train_mse_V2": 0.007379822277774413, "epoch_noise_max_abs_V": 0.0023214714601635933, "learning_rate": 0.01}
+{"epoch": 107, "epoch_train_mse_V2": 0.0073715086715916795, "epoch_noise_max_abs_V": 0.0029995667282491922, "learning_rate": 0.01}
+{"epoch": 108, "epoch_train_mse_V2": 0.007359437023599942, "epoch_noise_max_abs_V": 0.003328225575387478, "learning_rate": 0.01}
+{"epoch": 109, "epoch_train_mse_V2": 0.007381936069577932, "epoch_noise_max_abs_V": 0.002911424497142434, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.008510883897542953, "max_absolute_error_V": 0.3984450697898865, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.008510922640562057, "max_absolute_error_V": 0.39844635128974915, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 110, "epoch_train_mse_V2": 0.007388657579819362, "epoch_noise_max_abs_V": 0.003940744325518608, "learning_rate": 0.01, "clean": {"mse_V2": 0.0073512942374994355, "max_absolute_error_V": 0.39836928248405457, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.007351269441035886, "max_absolute_error_V": 0.39836934208869934, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 110}
+{"epoch": 111, "epoch_train_mse_V2": 0.007344990347822507, "epoch_noise_max_abs_V": 0.002730992389842868, "learning_rate": 0.01}
+{"epoch": 112, "epoch_train_mse_V2": 0.0073541934446742134, "epoch_noise_max_abs_V": 0.002657907083630562, "learning_rate": 0.01}
+{"epoch": 113, "epoch_train_mse_V2": 0.007398662467797597, "epoch_noise_max_abs_V": 0.0029476433992385864, "learning_rate": 0.01}
+{"epoch": 114, "epoch_train_mse_V2": 0.007376578403636813, "epoch_noise_max_abs_V": 0.002499300055205822, "learning_rate": 0.01}
+{"epoch": 115, "epoch_train_mse_V2": 0.00735441626360019, "epoch_noise_max_abs_V": 0.0033316730987280607, "learning_rate": 0.01}
+{"epoch": 116, "epoch_train_mse_V2": 0.007363712803150217, "epoch_noise_max_abs_V": 0.0028288429602980614, "learning_rate": 0.01}
+{"epoch": 117, "epoch_train_mse_V2": 0.007382446123907964, "epoch_noise_max_abs_V": 0.0031078332103788853, "learning_rate": 0.01}
+{"epoch": 118, "epoch_train_mse_V2": 0.00735805812291801, "epoch_noise_max_abs_V": 0.002327772555872798, "learning_rate": 0.01}
+{"epoch": 119, "epoch_train_mse_V2": 0.007381790007154147, "epoch_noise_max_abs_V": 0.0026794541627168655, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.008538785700996717, "max_absolute_error_V": 0.3989412188529968, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.008538823574781418, "max_absolute_error_V": 0.3989425003528595, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 120, "epoch_train_mse_V2": 0.007383931816245119, "epoch_noise_max_abs_V": 0.0028569716960191727, "learning_rate": 0.01, "clean": {"mse_V2": 0.007368743962918718, "max_absolute_error_V": 0.39886221289634705, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.007368700345978141, "max_absolute_error_V": 0.398861825466156, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 110}
+{"epoch": 121, "epoch_train_mse_V2": 0.007357740309089422, "epoch_noise_max_abs_V": 0.0026646717451512814, "learning_rate": 0.01}
+{"epoch": 122, "epoch_train_mse_V2": 0.007352604220310847, "epoch_noise_max_abs_V": 0.003097120439633727, "learning_rate": 0.01}
+{"epoch": 123, "epoch_train_mse_V2": 0.0073729888536036015, "epoch_noise_max_abs_V": 0.00289088930003345, "learning_rate": 0.01}
+{"epoch": 124, "epoch_train_mse_V2": 0.007383891303713123, "epoch_noise_max_abs_V": 0.003308885730803013, "learning_rate": 0.01}
+{"epoch": 125, "epoch_train_mse_V2": 0.007362509611994028, "epoch_noise_max_abs_V": 0.0027028319891542196, "learning_rate": 0.01}
+{"epoch": 126, "epoch_train_mse_V2": 0.007377140301590164, "epoch_noise_max_abs_V": 0.002626989968121052, "learning_rate": 0.01}
+{"epoch": 127, "epoch_train_mse_V2": 0.007374365193148454, "epoch_noise_max_abs_V": 0.0030816695652902126, "learning_rate": 0.01}
+{"epoch": 128, "epoch_train_mse_V2": 0.00738053551564614, "epoch_noise_max_abs_V": 0.0034388890489935875, "learning_rate": 0.01}
+{"epoch": 129, "epoch_train_mse_V2": 0.007368466816842556, "epoch_noise_max_abs_V": 0.002876915270462632, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.008518107856313387, "max_absolute_error_V": 0.3985791802406311, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.008518145295480888, "max_absolute_error_V": 0.39858049154281616, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 130, "epoch_train_mse_V2": 0.0073575178782145185, "epoch_noise_max_abs_V": 0.0026488169096410275, "learning_rate": 0.01, "clean": {"mse_V2": 0.007355629466474056, "max_absolute_error_V": 0.3984927237033844, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.007355593230264882, "max_absolute_error_V": 0.39849355816841125, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 110}
+{"epoch": 131, "epoch_train_mse_V2": 0.007367733400315046, "epoch_noise_max_abs_V": 0.0030429239850491285, "learning_rate": 0.01}
+{"epoch": 132, "epoch_train_mse_V2": 0.007381994587679704, "epoch_noise_max_abs_V": 0.0026550134643912315, "learning_rate": 0.01}
+{"epoch": 133, "epoch_train_mse_V2": 0.0073668588302098215, "epoch_noise_max_abs_V": 0.002777301939204335, "learning_rate": 0.01}
+{"epoch": 134, "epoch_train_mse_V2": 0.007386227138340473, "epoch_noise_max_abs_V": 0.002702123485505581, "learning_rate": 0.01}
+{"epoch": 135, "epoch_train_mse_V2": 0.007395618983233969, "epoch_noise_max_abs_V": 0.0035341577604413033, "learning_rate": 0.01}
+{"epoch": 136, "epoch_train_mse_V2": 0.007361512786398332, "epoch_noise_max_abs_V": 0.002648568246513605, "learning_rate": 0.01}
+{"epoch": 137, "epoch_train_mse_V2": 0.007368031423538923, "epoch_noise_max_abs_V": 0.0030479978304356337, "learning_rate": 0.01}
+{"epoch": 138, "epoch_train_mse_V2": 0.0073890976297358675, "epoch_noise_max_abs_V": 0.0025133052840828896, "learning_rate": 0.01}
+{"epoch": 139, "epoch_train_mse_V2": 0.007365907542407513, "epoch_noise_max_abs_V": 0.0032056798227131367, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.008517501254876455, "max_absolute_error_V": 0.3985777497291565, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.008517544716596603, "max_absolute_error_V": 0.39857929944992065, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 140, "epoch_train_mse_V2": 0.0073486681406696635, "epoch_noise_max_abs_V": 0.0027107871137559414, "learning_rate": 0.01, "clean": {"mse_V2": 0.007354563179736336, "max_absolute_error_V": 0.3984692394733429, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.007354524855812391, "max_absolute_error_V": 0.3984692394733429, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 110}
+{"epoch": 141, "epoch_train_mse_V2": 0.007357021793723106, "epoch_noise_max_abs_V": 0.002957240678369999, "learning_rate": 0.01}
+{"epoch": 142, "epoch_train_mse_V2": 0.007377684892465671, "epoch_noise_max_abs_V": 0.0028066574595868587, "learning_rate": 0.01}
+{"epoch": 143, "epoch_train_mse_V2": 0.007383507831643025, "epoch_noise_max_abs_V": 0.0027346934657543898, "learning_rate": 0.01}
+{"epoch": 144, "epoch_train_mse_V2": 0.007368128203476469, "epoch_noise_max_abs_V": 0.002554953331127763, "learning_rate": 0.01}
+{"epoch": 145, "epoch_train_mse_V2": 0.007368833835547169, "epoch_noise_max_abs_V": 0.002360772807151079, "learning_rate": 0.01}
+{"epoch": 146, "epoch_train_mse_V2": 0.007386431097984314, "epoch_noise_max_abs_V": 0.0029836108442395926, "learning_rate": 0.01}
+{"epoch": 147, "epoch_train_mse_V2": 0.007362607168033719, "epoch_noise_max_abs_V": 0.0034767112229019403, "learning_rate": 0.01}
+{"epoch": 148, "epoch_train_mse_V2": 0.007378181985889872, "epoch_noise_max_abs_V": 0.002894727746024728, "learning_rate": 0.01}
+{"epoch": 149, "epoch_train_mse_V2": 0.007393208293554683, "epoch_noise_max_abs_V": 0.0028750982601195574, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.008499094595511755, "max_absolute_error_V": 0.3982546627521515, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.008499143458902837, "max_absolute_error_V": 0.3982563614845276, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 150, "epoch_train_mse_V2": 0.0073486072942614555, "epoch_noise_max_abs_V": 0.0031698329839855433, "learning_rate": 0.01, "clean": {"mse_V2": 0.007342530647292733, "max_absolute_error_V": 0.39813026785850525, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.007342495070770383, "max_absolute_error_V": 0.39813193678855896, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 150}
+{"epoch": 151, "epoch_train_mse_V2": 0.007345397413397829, "epoch_noise_max_abs_V": 0.002928158501163125, "learning_rate": 0.01}
+{"epoch": 152, "epoch_train_mse_V2": 0.00736846177217861, "epoch_noise_max_abs_V": 0.0034491554833948612, "learning_rate": 0.01}
+{"epoch": 153, "epoch_train_mse_V2": 0.007389573535571496, "epoch_noise_max_abs_V": 0.0029505975544452667, "learning_rate": 0.01}
+{"epoch": 154, "epoch_train_mse_V2": 0.007352532508472602, "epoch_noise_max_abs_V": 0.0032301179599016905, "learning_rate": 0.01}
+{"epoch": 155, "epoch_train_mse_V2": 0.0073560138504641754, "epoch_noise_max_abs_V": 0.0024456079117953777, "learning_rate": 0.01}
+{"epoch": 156, "epoch_train_mse_V2": 0.00737286238775899, "epoch_noise_max_abs_V": 0.0027514612302184105, "learning_rate": 0.01}
+{"epoch": 157, "epoch_train_mse_V2": 0.007371311541646719, "epoch_noise_max_abs_V": 0.0024353789631277323, "learning_rate": 0.01}
+{"epoch": 158, "epoch_train_mse_V2": 0.00736855948343873, "epoch_noise_max_abs_V": 0.0023423093371093273, "learning_rate": 0.01}
+{"epoch": 159, "epoch_train_mse_V2": 0.007388173680131634, "epoch_noise_max_abs_V": 0.003124352777376771, "learning_rate": 0.01}
+{"validation_clean": {"mse_V2": 0.008509953816731771, "max_absolute_error_V": 0.39844992756843567, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 3, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 1, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 2, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "validation_noisy": {"mse_V2": 0.008510010813673337, "max_absolute_error_V": 0.39845186471939087, "channel_accuracy": 0.875, "full_8_accuracy": 0.0, "rejection_rate": 0.0, "sample_count": 30, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10, "solved_within_4": 0, "solve_within_4_rate": 0.0, "shortest_solved": 0, "plan_solved": 0, "plan_solve_rate": 0.0, "solve_by_distance": {"1": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "2": {"attempts": 0, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "3": {"attempts": 10, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}, "4": {"attempts": 20, "solved_within_4": 0, "shortest_solved": 0, "plan_solved": 0}}}, "input_levels_V": [0.1, 0.2, 0.30000000000000004, 0.4, 0.5, 0.6, 0.7000000000000001, 0.8, 0.9], "epoch": 160, "epoch_train_mse_V2": 0.00739169679582119, "epoch_noise_max_abs_V": 0.002850422402843833, "learning_rate": 0.01, "clean": {"mse_V2": 0.007349073188379407, "max_absolute_error_V": 0.3983210325241089, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 24, "quantized_parameters": true, "input_noise_std_V": 0.0, "input_noise_limit_V": 0.0, "trials": 1}, "bounded_noise": {"mse_V2": 0.007349037875731786, "max_absolute_error_V": 0.3983207643032074, "channel_accuracy": 0.8958333333333334, "full_8_accuracy": 0.16666666666666666, "rejection_rate": 0.0, "sample_count": 240, "quantized_parameters": true, "input_noise_std_V": 0.001, "input_noise_limit_V": 0.01, "trials": 10}, "best_epoch": 150}
+{
+  "validation_clean_u8": {
+    "mse_V2": 0.008499094595511755,
+    "max_absolute_error_V": 0.3982546627521515,
+    "channel_accuracy": 0.875,
+    "full_8_accuracy": 0.0,
+    "rejection_rate": 0.0,
+    "sample_count": 3,
+    "quantized_parameters": true,
+    "input_noise_std_V": 0.0,
+    "input_noise_limit_V": 0.0,
+    "trials": 1,
+    "solved_within_4": 0,
+    "solve_within_4_rate": 0.0,
+    "shortest_solved": 0,
+    "plan_solved": 0,
+    "plan_solve_rate": 0.0,
+    "solve_by_distance": {
+      "1": {
+        "attempts": 0,
+        "solved_within_4": 0,
+        "shortest_solved": 0,
+        "plan_solved": 0
+      },
+      "2": {
+        "attempts": 0,
+        "solved_within_4": 0,
+        "shortest_solved": 0,
+        "plan_solved": 0
+      },
+      "3": {
+        "attempts": 1,
+        "solved_within_4": 0,
+        "shortest_solved": 0,
+        "plan_solved": 0
+      },
+      "4": {
+        "attempts": 2,
+        "solved_within_4": 0,
+        "shortest_solved": 0,
+        "plan_solved": 0
+      }
+    }
+  },
+  "validation_noisy_u8": {
+    "mse_V2": 0.0084991371879975,
+    "max_absolute_error_V": 0.3982565104961395,
+    "channel_accuracy": 0.875,
+    "full_8_accuracy": 0.0,
+    "rejection_rate": 0.0,
+    "sample_count": 60,
+    "quantized_parameters": true,
+    "input_noise_std_V": 0.001,
+    "input_noise_limit_V": 0.01,
+    "trials": 20,
+    "solved_within_4": 0,
+    "solve_within_4_rate": 0.0,
+    "shortest_solved": 0,
+    "plan_solved": 0,
+    "plan_solve_rate": 0.0,
+    "solve_by_distance": {
+      "1": {
+        "attempts": 0,
+        "solved_within_4": 0,
+        "shortest_solved": 0,
+        "plan_solved": 0
+      },
+      "2": {
+        "attempts": 0,
+        "solved_within_4": 0,
+        "shortest_solved": 0,
+        "plan_solved": 0
+      },
+      "3": {
+        "attempts": 20,
+        "solved_within_4": 0,
+        "shortest_solved": 0,
+        "plan_solved": 0
+      },
+      "4": {
+        "attempts": 40,
+        "solved_within_4": 0,
+        "shortest_solved": 0,
+        "plan_solved": 0
+      }
+    }
+  },
+  "test_clean_u8": {
+    "mse_V2": 0.0023658693147202334,
+    "max_absolute_error_V": 0.23827031254768372,
+    "channel_accuracy": 0.9583333333333334,
+    "full_8_accuracy": 0.6666666666666666,
+    "rejection_rate": 0.0,
+    "sample_count": 3,
+    "quantized_parameters": true,
+    "input_noise_std_V": 0.0,
+    "input_noise_limit_V": 0.0,
+    "trials": 1,
+    "solved_within_4": 2,
+    "solve_within_4_rate": 0.6666666666666666,
+    "shortest_solved": 2,
+    "plan_solved": 2,
+    "plan_solve_rate": 0.6666666666666666,
+    "solve_by_distance": {
+      "1": {
+        "attempts": 0,
+        "solved_within_4": 0,
+        "shortest_solved": 0,
+        "plan_solved": 0
+      },
+      "2": {
+        "attempts": 0,
+        "solved_within_4": 0,
+        "shortest_solved": 0,
+        "plan_solved": 0
+      },
+      "3": {
+        "attempts": 2,
+        "solved_within_4": 1,
+        "shortest_solved": 1,
+        "plan_solved": 1
+      },
+      "4": {
+        "attempts": 1,
+        "solved_within_4": 1,
+        "shortest_solved": 1,
+        "plan_solved": 1
+      }
+    }
+  },
+  "test_noisy_u8": {
+    "mse_V2": 0.002365855515624086,
+    "max_absolute_error_V": 0.238271564245224,
+    "channel_accuracy": 0.9583333333333334,
+    "full_8_accuracy": 0.6666666666666666,
+    "rejection_rate": 0.0,
+    "sample_count": 60,
+    "quantized_parameters": true,
+    "input_noise_std_V": 0.001,
+    "input_noise_limit_V": 0.01,
+    "trials": 20,
+    "solved_within_4": 40,
+    "solve_within_4_rate": 0.6666666666666666,
+    "shortest_solved": 40,
+    "plan_solved": 40,
+    "plan_solve_rate": 0.6666666666666666,
+    "solve_by_distance": {
+      "1": {
+        "attempts": 0,
+        "solved_within_4": 0,
+        "shortest_solved": 0,
+        "plan_solved": 0
+      },
+      "2": {
+        "attempts": 0,
+        "solved_within_4": 0,
+        "shortest_solved": 0,
+        "plan_solved": 0
+      },
+      "3": {
+        "attempts": 40,
+        "solved_within_4": 20,
+        "shortest_solved": 20,
+        "plan_solved": 20
+      },
+      "4": {
+        "attempts": 20,
+        "solved_within_4": 20,
+        "shortest_solved": 20,
+        "plan_solved": 20
+      }
+    }
+  },
+  "input_levels_V": [
+    0.1,
+    0.2,
+    0.30000000000000004,
+    0.4,
+    0.5,
+    0.6,
+    0.7000000000000001,
+    0.8,
+    0.9
+  ],
+  "train_noisy_u8": {
+    "mse_V2": 0.007342482924771806,
+    "max_absolute_error_V": 0.39813148975372314,
+    "channel_accuracy": 0.8958333333333334,
+    "full_8_accuracy": 0.16666666666666666,
+    "rejection_rate": 0.0,
+    "sample_count": 480,
+    "quantized_parameters": true,
+    "input_noise_std_V": 0.001,
+    "input_noise_limit_V": 0.01,
+    "trials": 20,
+    "solved_within_4": 100,
+    "solve_within_4_rate": 0.20833333333333334,
+    "shortest_solved": 100,
+    "plan_solved": 100,
+    "plan_solve_rate": 0.20833333333333334,
+    "solve_by_distance": {
+      "1": {
+        "attempts": 40,
+        "solved_within_4": 20,
+        "shortest_solved": 20,
+        "plan_solved": 20
+      },
+      "2": {
+        "attempts": 80,
+        "solved_within_4": 0,
+        "shortest_solved": 0,
+        "plan_solved": 0
+      },
+      "3": {
+        "attempts": 100,
+        "solved_within_4": 20,
+        "shortest_solved": 20,
+        "plan_solved": 20
+      },
+      "4": {
+        "attempts": 260,
+        "solved_within_4": 60,
+        "shortest_solved": 60,
+        "plan_solved": 60
+      }
+    }
+  },
+  "epochs_completed": 160,
+  "split": {
+    "train": 24,
+    "validation": 3,
+    "test": 3
+  },
+  "status": "TRAINING_COMPLETE",
+  "best_epoch": 150,
+  "clean_float": {
+    "mse_V2": 0.007351065054535866,
+    "max_absolute_error_V": 0.3983748257160187,
+    "channel_accuracy": 0.8958333333333334,
+    "full_8_accuracy": 0.16666666666666666,
+    "rejection_rate": 0.0,
+    "sample_count": 24,
+    "quantized_parameters": false,
+    "input_noise_std_V": 0.0,
+    "input_noise_limit_V": 0.0,
+    "trials": 1
+  },
+  "bounded_noise_float": {
+    "mse_V2": 0.007351024980501582,
+    "max_absolute_error_V": 0.39837566018104553,
+    "channel_accuracy": 0.8958333333333334,
+    "full_8_accuracy": 0.16666666666666666,
+    "rejection_rate": 0.0,
+    "sample_count": 480,
+    "quantized_parameters": false,
+    "input_noise_std_V": 0.001,
+    "input_noise_limit_V": 0.01,
+    "trials": 20
+  },
+  "clean_u8": {
+    "mse_V2": 0.007342530647292733,
+    "max_absolute_error_V": 0.39813026785850525,
+    "channel_accuracy": 0.8958333333333334,
+    "full_8_accuracy": 0.16666666666666666,
+    "rejection_rate": 0.0,
+    "sample_count": 24,
+    "quantized_parameters": true,
+    "input_noise_std_V": 0.0,
+    "input_noise_limit_V": 0.0,
+    "trials": 1,
+    "solved_within_4": 5,
+    "solve_within_4_rate": 0.20833333333333334,
+    "shortest_solved": 5,
+    "plan_solved": 5,
+    "plan_solve_rate": 0.20833333333333334,
+    "solve_by_distance": {
+      "1": {
+        "attempts": 2,
+        "solved_within_4": 1,
+        "shortest_solved": 1,
+        "plan_solved": 1
+      },
+      "2": {
+        "attempts": 4,
+        "solved_within_4": 0,
+        "shortest_solved": 0,
+        "plan_solved": 0
+      },
+      "3": {
+        "attempts": 5,
+        "solved_within_4": 1,
+        "shortest_solved": 1,
+        "plan_solved": 1
+      },
+      "4": {
+        "attempts": 13,
+        "solved_within_4": 3,
+        "shortest_solved": 3,
+        "plan_solved": 3
+      }
+    }
+  },
+  "checkpoint": "D:\\Neural\\klotski\\training_log2\\五层五基函数平移_20261210_084809_739451\\best_model.pt",
+  "export": "D:\\Neural\\klotski\\training_log2\\五层五基函数平移_20261210_084809_739451\\parameters.json",
+  "log_directory": "D:\\Neural\\klotski\\training_log2\\五层五基函数平移_20261210_084809_739451",
+  "elapsed_seconds": 10.821
+}

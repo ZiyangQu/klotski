@@ -1,0 +1,41 @@
+{
+  "number": 17,
+  "why": "检验仅用八路判定窗损失能否增加实解。",
+  "comparison_commit": "f7b57dd",
+  "config_changes_from_previous": {
+    "DECODE_LOSS_WEIGHT": {
+      "before": "0",
+      "after": "1.0"
+    },
+    "DECODE_HIT_LOSS_WEIGHT": {
+      "before": "0.10",
+      "after": "0.0"
+    }
+  },
+  "config_changes_from_baseline": {
+    "INPUT_POSITION_LEVELS_V": {
+      "before": "klotski.INPUT_LEVELS_V",
+      "after": "(0.166, 0.012, 0.1, 0.078, 0.194, 0.034, 0.144, 0.056, 0.122)"
+    },
+    "EPOCHS": {
+      "before": "1200",
+      "after": "160"
+    },
+    "LR_PATIENCE": {
+      "before": "25",
+      "after": "8"
+    },
+    "DECODE_LOSS_WEIGHT": {
+      "before": "0",
+      "after": "1.0"
+    },
+    "DECODE_HIT_LOSS_WEIGHT": {
+      "before": "0.35",
+      "after": "0.0"
+    },
+    "EARLY_STOPPING_EVALUATIONS": {
+      "before": "30",
+      "after": "11"
+    }
+  }
+}

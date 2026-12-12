@@ -1,0 +1,53 @@
+{
+  "number": 36,
+  "why": "延长验证领先编码的训练，检查早停是否遗漏后期实解改善。",
+  "comparison_commit": "f7b57dd",
+  "config_changes_from_previous": {
+    "EPOCHS": {
+      "before": "160",
+      "after": "360"
+    },
+    "LEARNING_RATE": {
+      "before": "0.02",
+      "after": "0.01"
+    },
+    "LR_PATIENCE": {
+      "before": "8",
+      "after": "14"
+    },
+    "WEIGHT_INIT_LOGIT_STD": {
+      "before": "1.75",
+      "after": "0.6"
+    },
+    "EARLY_STOPPING_EVALUATIONS": {
+      "before": "11",
+      "after": "16"
+    }
+  },
+  "config_changes_from_baseline": {
+    "INPUT_POSITION_LEVELS_V": {
+      "before": "klotski.INPUT_LEVELS_V",
+      "after": "(0.166, 0.012, 0.1, 0.078, 0.194, 0.034, 0.144, 0.056, 0.122)"
+    },
+    "EPOCHS": {
+      "before": "1200",
+      "after": "360"
+    },
+    "BATCH_SIZE": {
+      "before": "8",
+      "after": "6"
+    },
+    "LR_PATIENCE": {
+      "before": "25",
+      "after": "14"
+    },
+    "WEIGHT_INIT_LOGIT_STD": {
+      "before": "2.5",
+      "after": "0.6"
+    },
+    "EARLY_STOPPING_EVALUATIONS": {
+      "before": "30",
+      "after": "16"
+    }
+  }
+}

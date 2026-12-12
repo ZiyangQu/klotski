@@ -1,0 +1,45 @@
+{
+  "number": 11,
+  "why": "用小批量和判窗损失加强对未入档样本的更新。",
+  "comparison_commit": "9ef4bab",
+  "config_changes_from_previous": {
+    "BATCH_SIZE": {
+      "before": "6",
+      "after": "4"
+    },
+    "WEIGHT_INIT_LOGIT_STD": {
+      "before": "1.1",
+      "after": "0.6"
+    },
+    "DECODE_LOSS_WEIGHT": {
+      "before": "0",
+      "after": "0.9"
+    },
+    "INITIALIZATION_SEED": {
+      "before": "811",
+      "after": "907"
+    }
+  },
+  "config_changes_from_baseline": {
+    "BATCH_SIZE": {
+      "before": "6",
+      "after": "4"
+    },
+    "DECODE_LOSS_WEIGHT": {
+      "before": "0",
+      "after": "0.9"
+    },
+    "DECODE_HIT_LOSS_WEIGHT": {
+      "before": "0.35",
+      "after": "0.10"
+    },
+    "EARLY_STOPPING_EVALUATIONS": {
+      "before": "11",
+      "after": "8"
+    },
+    "INITIALIZATION_SEED": {
+      "before": "None",
+      "after": "907"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "purpose": "三层平移网络初始化对照",
+  "parameter_changes": {
+    "layers": "5 -> 3",
+    "initialization_seed": 43,
+    "run_name": "三层平移初值43",
+    "log_naming": "修改内容_YYYYMMDDHHMMSS（北京时间）"
+  },
+  "unchanged": {
+    "noise_limit_V": 0.01,
+    "learning_rate": 0.01,
+    "split_seed": 42,
+    "batch_size": 6,
+    "quantized_training": true,
+    "noise_std_V": 0.001,
+    "epochs": 160
+  },
+  "reason": "保持棋盘划分与其他超参数相同，比较三层结构在不同权重初值下的表现",
+  "best_epoch": 150,
+  "validation_clean_full8": 0.0,
+  "validation_noisy_full8": 0.0,
+  "validation_clean_mse_V2": 0.008451896409193674,
+  "test_clean_full8": 0.6666666666666666,
+  "test_noisy_full8": 0.6666666666666666,
+  "conclusion": "两次均未获得整盘正确率的明显提升；测试仅3盘，不能据此认定泛化稳定"
+}

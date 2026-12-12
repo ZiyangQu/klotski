@@ -1,0 +1,49 @@
+{
+  "number": 34,
+  "why": "检验轻微约束原始权重是否使输出对输入变化更加稳定。",
+  "comparison_commit": "f7b57dd",
+  "config_changes_from_previous": {
+    "ADAM_BETA2": {
+      "before": "0.95",
+      "after": "0.99"
+    },
+    "ADAM_BETA1": {
+      "before": "0.75",
+      "after": "0.9"
+    },
+    "WEIGHT_DECAY": {
+      "before": "0.0",
+      "after": "0.001"
+    }
+  },
+  "config_changes_from_baseline": {
+    "INPUT_POSITION_LEVELS_V": {
+      "before": "klotski.INPUT_LEVELS_V",
+      "after": "(0.166, 0.012, 0.1, 0.078, 0.194, 0.034, 0.144, 0.056, 0.122)"
+    },
+    "EPOCHS": {
+      "before": "1200",
+      "after": "160"
+    },
+    "BATCH_SIZE": {
+      "before": "8",
+      "after": "6"
+    },
+    "LR_PATIENCE": {
+      "before": "25",
+      "after": "8"
+    },
+    "WEIGHT_INIT_LOGIT_STD": {
+      "before": "2.5",
+      "after": "0.6"
+    },
+    "EARLY_STOPPING_EVALUATIONS": {
+      "before": "30",
+      "after": "11"
+    },
+    "WEIGHT_DECAY": {
+      "before": "0.0",
+      "after": "0.001"
+    }
+  }
+}

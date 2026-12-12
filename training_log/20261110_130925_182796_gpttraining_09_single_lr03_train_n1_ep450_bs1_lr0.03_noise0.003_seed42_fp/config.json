@@ -1,0 +1,78 @@
+{
+  "epochs": 450,
+  "batch_size": 1,
+  "learning_rate": 0.03,
+  "adam_beta1": 0.9,
+  "adam_beta2": 0.999,
+  "adam_epsilon": 1e-08,
+  "weight_decay": 0.0,
+  "lr_patience": 10,
+  "lr_reduction_factor": 0.5,
+  "min_learning_rate": 1e-06,
+  "noise_std_v": 0.003,
+  "seed": 42,
+  "sample_limit": 1,
+  "metric_interval": 15,
+  "robustness_trials": 3,
+  "num_workers": 0,
+  "device": "cuda",
+  "log_root": "D:\\Neural\\klotski\\traning_log",
+  "run_name": "gpttraining_09_single_lr03",
+  "tensorboard_only": false,
+  "tensorboard_host": "127.0.0.1",
+  "tensorboard_port": 6006,
+  "tensorboard_enabled": false,
+  "tensorboard_flush_seconds": 10,
+  "tensorboard_histogram_interval": 5,
+  "quantized_training": false,
+  "dry_run": false,
+  "checkpoint": "D:\\Neural\\klotski\\traning_log\\20261110_130925_182796_gpttraining_09_single_lr03_train_n1_ep450_bs1_lr0.03_noise0.003_seed42_fp\\best_model.pt",
+  "export": "D:\\Neural\\klotski\\traning_log\\20261110_130925_182796_gpttraining_09_single_lr03_train_n1_ep450_bs1_lr0.03_noise0.003_seed42_fp\\parameters.json",
+  "run_dir": "D:\\Neural\\klotski\\traning_log\\20261110_130925_182796_gpttraining_09_single_lr03_train_n1_ep450_bs1_lr0.03_noise0.003_seed42_fp",
+  "created_at": "2026-11-10T13:09:25.182796+08:00",
+  "model": {
+    "format_version": 5,
+    "architecture": "five_layer_8x8_lookup_tdkan",
+    "protocol_id": "blank_position_four_step_single_shot",
+    "topology": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ],
+    "trainable_parameter_count": 360,
+    "curve": {
+      "source": "UpRampProcessed/mean_curve_points.csv",
+      "csv_sha256": "22457f98d98f39bfe588ea5a720e3e31e7ec16d92f022ef9b4cfb50ad0712858",
+      "point_count": 2001,
+      "input_unit": "V",
+      "input_range_V": [
+        0.0,
+        1.0
+      ],
+      "output_unit": "mA",
+      "output_range_mA": [
+        0.0,
+        0.9865025474025378
+      ]
+    },
+    "weight": {
+      "unit": "kOhm",
+      "range_kOhm": [
+        0.0,
+        1.0
+      ]
+    },
+    "bias": {
+      "unit": "V",
+      "range_V": [
+        0.0,
+        1.0
+      ]
+    },
+    "layer_output_divisor": 9.0
+  },
+  "weight_init_logit_std": 0.5
+}

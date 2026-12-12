@@ -1,0 +1,127 @@
+{
+  "epochs": 220,
+  "batch_size": 12,
+  "learning_rate": 0.001,
+  "adam_beta1": 0.9,
+  "adam_beta2": 0.99,
+  "adam_epsilon": 1e-08,
+  "weight_decay": 0.0,
+  "lr_patience": 8,
+  "lr_reduction_factor": 0.5,
+  "min_learning_rate": 1e-06,
+  "noise_std_v": 0.001,
+  "seed": 4080,
+  "init_seed": null,
+  "sample_limit": 0,
+  "metric_interval": 10,
+  "robustness_trials": 20,
+  "num_workers": 0,
+  "device": "cuda",
+  "log_root": "D:\\Neural\\klotski\\traning_log",
+  "run_name": "扩样复核06_83盘续训",
+  "tensorboard_only": false,
+  "tensorboard_host": "127.0.0.1",
+  "tensorboard_port": 6006,
+  "tensorboard_enabled": false,
+  "tensorboard_flush_seconds": 10,
+  "tensorboard_histogram_interval": 5,
+  "quantized_training": true,
+  "dry_run": false,
+  "checkpoint": "D:\\Neural\\klotski\\traning_log\\扩样复核06_83盘续训_20261123_185124_073851\\best_model.pt",
+  "export": "D:\\Neural\\klotski\\traning_log\\扩样复核06_83盘续训_20261123_185124_073851\\parameters.json",
+  "run_dir": "D:\\Neural\\klotski\\traning_log\\扩样复核06_83盘续训_20261123_185124_073851",
+  "created_at": "2026-11-23T18:51:24.074352+08:00",
+  "model": {
+    "format_version": 6,
+    "architecture": "two_layer_8x8_lookup_tdkan",
+    "protocol_id": "blank_position_four_step_single_shot_mid_stop",
+    "input_levels_V": [
+      0.166,
+      0.012,
+      0.1,
+      0.078,
+      0.194,
+      0.034,
+      0.144,
+      0.056,
+      0.122
+    ],
+    "output_levels_V": [
+      0.1,
+      0.14,
+      0.18,
+      0.22,
+      0.26,
+      0.30000000000000004,
+      0.33999999999999997,
+      0.38,
+      0.45999999999999996,
+      0.5,
+      0.54,
+      0.58,
+      0.62,
+      0.66,
+      0.7,
+      0.74,
+      0.42
+    ],
+    "output_tolerance_V": 0.015,
+    "topology": [
+      8,
+      8,
+      8
+    ],
+    "trainable_parameter_count": 144,
+    "curve": {
+      "source": "UpRampProcessed/mean_curve_points.csv",
+      "csv_sha256": "22457f98d98f39bfe588ea5a720e3e31e7ec16d92f022ef9b4cfb50ad0712858",
+      "point_count": 2001,
+      "input_unit": "V",
+      "input_range_V": [
+        0.0,
+        1.0
+      ],
+      "output_unit": "mA",
+      "output_range_mA": [
+        0.0,
+        0.9865025474025378
+      ]
+    },
+    "weight": {
+      "unit": "kOhm",
+      "range_kOhm": [
+        0.0,
+        1.0
+      ]
+    },
+    "bias": {
+      "unit": "V",
+      "range_V": [
+        0.0,
+        1.0
+      ]
+    },
+    "layer_output_divisor": 9.0
+  },
+  "max_solve_steps": 4,
+  "train_max_solve_steps": 6,
+  "input_level_learning_rate": 0.0,
+  "weight_init_logit_std": 0.6,
+  "update_physical_parameters": false,
+  "hidden_diagonal_init": false,
+  "table_feature_init_candidates": 0,
+  "table_feature_init_window_fit": false,
+  "warm_start_checkpoint": "D:\\Neural\\klotski\\traning_log\\两层初始化对照_20261117_195913_610693\\整组配对复核\\整组06_原配置_20261118_160507_579262\\best_model.pt",
+  "decode_loss_weight": 0,
+  "board_voltage_variation_weight": 0.0,
+  "full_plan_window_weight": 0.0,
+  "full_plan_window_scale_V": 0.04,
+  "decode_loss_margin_V": 0.012,
+  "decode_hit_loss_weight": 0.35,
+  "move_channel_weight": 1,
+  "selection_noise_trials": 10,
+  "validation_fraction": 0.1,
+  "test_fraction": 0.1,
+  "early_stopping_evaluations": 11,
+  "isolate_train_metric_noise": false
+}

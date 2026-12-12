@@ -1,0 +1,61 @@
+{
+  "number": 38,
+  "why": "保留验证领先的位置电压，比较只用八路电压均方误差的训练效果。",
+  "comparison_commit": "f7b57dd",
+  "config_changes_from_previous": {
+    "INPUT_POSITION_LEVELS_V": {
+      "before": "(0.1, 0.012, 0.166, 0.034, 0.194, 0.078, 0.122, 0.056, 0.144)",
+      "after": "(0.166, 0.012, 0.1, 0.078, 0.194, 0.034, 0.144, 0.056, 0.122)"
+    },
+    "EPOCHS": {
+      "before": "300",
+      "after": "230"
+    },
+    "BATCH_SIZE": {
+      "before": "8",
+      "after": "12"
+    },
+    "LR_PATIENCE": {
+      "before": "12",
+      "after": "8"
+    },
+    "DECODE_HIT_LOSS_WEIGHT": {
+      "before": "0.35",
+      "after": "0"
+    },
+    "EARLY_STOPPING_EVALUATIONS": {
+      "before": "15",
+      "after": "11"
+    }
+  },
+  "config_changes_from_baseline": {
+    "INPUT_POSITION_LEVELS_V": {
+      "before": "klotski.INPUT_LEVELS_V",
+      "after": "(0.166, 0.012, 0.1, 0.078, 0.194, 0.034, 0.144, 0.056, 0.122)"
+    },
+    "EPOCHS": {
+      "before": "1200",
+      "after": "230"
+    },
+    "BATCH_SIZE": {
+      "before": "8",
+      "after": "12"
+    },
+    "LR_PATIENCE": {
+      "before": "25",
+      "after": "8"
+    },
+    "WEIGHT_INIT_LOGIT_STD": {
+      "before": "2.5",
+      "after": "0.6"
+    },
+    "DECODE_HIT_LOSS_WEIGHT": {
+      "before": "0.35",
+      "after": "0"
+    },
+    "EARLY_STOPPING_EVALUATIONS": {
+      "before": "30",
+      "after": "11"
+    }
+  }
+}

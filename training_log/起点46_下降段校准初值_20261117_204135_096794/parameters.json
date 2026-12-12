@@ -1,0 +1,968 @@
+{
+  "format_version": 6,
+  "architecture": "two_layer_8x8_lookup_tdkan",
+  "protocol_id": "blank_position_four_step_single_shot_mid_stop",
+  "input_levels_V": [
+    0.354,
+    0.278,
+    0.392,
+    0.23,
+    0.326,
+    0.204,
+    0.476,
+    0.254,
+    0.302
+  ],
+  "output_levels_V": [
+    0.1,
+    0.14,
+    0.18,
+    0.22,
+    0.26,
+    0.30000000000000004,
+    0.33999999999999997,
+    0.38,
+    0.45999999999999996,
+    0.5,
+    0.54,
+    0.58,
+    0.62,
+    0.66,
+    0.7,
+    0.74,
+    0.42
+  ],
+  "output_tolerance_V": 0.015,
+  "topology": [
+    8,
+    8,
+    8
+  ],
+  "trainable_parameter_count": 144,
+  "curve": {
+    "source": "UpRampProcessed/mean_curve_points.csv",
+    "csv_sha256": "22457f98d98f39bfe588ea5a720e3e31e7ec16d92f022ef9b4cfb50ad0712858",
+    "point_count": 2001,
+    "input_unit": "V",
+    "input_range_V": [
+      0.0,
+      1.0
+    ],
+    "output_unit": "mA",
+    "output_range_mA": [
+      0.0,
+      0.9865025474025378
+    ]
+  },
+  "weight": {
+    "unit": "kOhm",
+    "range_kOhm": [
+      0.0,
+      1.0
+    ]
+  },
+  "bias": {
+    "unit": "V",
+    "range_V": [
+      0.0,
+      1.0
+    ]
+  },
+  "layer_output_divisor": 9.0,
+  "parameter_quantization": "u8",
+  "layer_formula": "output_V=(sum(current_mA*resistance_kOhm)+bias_V)/9",
+  "layers": [
+    {
+      "layer": 1,
+      "resistance_kOhm": [
+        [
+          0.9960784912109375,
+          0.9843137860298157,
+          0.988235354423523,
+          0.007843137718737125,
+          0.5529412031173706,
+          0.21568629145622253,
+          0.9921569228172302,
+          0.05490196496248245
+        ],
+        [
+          0.5372549295425415,
+          0.0,
+          0.8156863451004028,
+          0.22745099663734436,
+          0.18431372940540314,
+          0.5137255191802979,
+          0.1568627506494522,
+          0.9960784912109375
+        ],
+        [
+          0.9372549653053284,
+          0.8666667342185974,
+          1.0,
+          0.07450980693101883,
+          0.3137255012989044,
+          0.3529411852359772,
+          0.8705883026123047,
+          0.11372549831867218
+        ],
+        [
+          0.09803922474384308,
+          0.3686274588108063,
+          0.0,
+          0.003921568859368563,
+          0.4078431725502014,
+          0.2705882489681244,
+          0.32549020648002625,
+          0.3607843220233917
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.8196079134941101,
+          0.12156863510608673,
+          0.8078432083129883,
+          0.1411764770746231,
+          0.11764706671237946
+        ],
+        [
+          0.0,
+          0.8980392813682556,
+          0.08627451211214066,
+          0.3960784673690796,
+          0.24705883860588074,
+          0.364705890417099,
+          0.22745099663734436,
+          0.3921568989753723
+        ],
+        [
+          0.05098039656877518,
+          0.14901961386203766,
+          0.5333333611488342,
+          0.37254902720451355,
+          0.4901961088180542,
+          0.26274511218070984,
+          0.7137255072593689,
+          0.2549019753932953
+        ],
+        [
+          0.988235354423523,
+          0.7058823704719543,
+          0.9921569228172302,
+          0.011764707043766975,
+          0.458823561668396,
+          0.2392157018184662,
+          0.7490196228027344,
+          0.7098039388656616
+        ]
+      ],
+      "bias_voltage_V": [
+        0.9647059440612793,
+        0.658823549747467,
+        0.5058823823928833,
+        0.14901961386203766,
+        0.5058823823928833,
+        0.30588236451148987,
+        0.9490196704864502,
+        0.22745099663734436
+      ],
+      "resistance_u8": [
+        [
+          254,
+          251,
+          252,
+          2,
+          141,
+          55,
+          253,
+          14
+        ],
+        [
+          137,
+          0,
+          208,
+          58,
+          47,
+          131,
+          40,
+          254
+        ],
+        [
+          239,
+          221,
+          255,
+          19,
+          80,
+          90,
+          222,
+          29
+        ],
+        [
+          25,
+          94,
+          0,
+          1,
+          104,
+          69,
+          83,
+          92
+        ],
+        [
+          0,
+          0,
+          0,
+          209,
+          31,
+          206,
+          36,
+          30
+        ],
+        [
+          0,
+          229,
+          22,
+          101,
+          63,
+          93,
+          58,
+          100
+        ],
+        [
+          13,
+          38,
+          136,
+          95,
+          125,
+          67,
+          182,
+          65
+        ],
+        [
+          252,
+          180,
+          253,
+          3,
+          117,
+          61,
+          191,
+          181
+        ]
+      ],
+      "bias_u8": [
+        246,
+        168,
+        129,
+        38,
+        129,
+        78,
+        242,
+        58
+      ]
+    },
+    {
+      "layer": 2,
+      "resistance_kOhm": [
+        [
+          0.9960784912109375,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.9960784912109375,
+          0.07450980693101883,
+          0.07450980693101883,
+          0.07450980693101883,
+          0.07450980693101883,
+          0.07450980693101883,
+          0.07450980693101883,
+          0.07450980693101883
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.9921569228172302,
+          0.027450982481241226,
+          0.027450982481241226,
+          0.027450982481241226,
+          0.027450982481241226,
+          0.027450982481241226,
+          0.027450982481241226,
+          0.027450982481241226
+        ],
+        [
+          0.9843137860298157,
+          0.8941177129745483,
+          0.8941177129745483,
+          0.8941177129745483,
+          0.8941177129745483,
+          0.8941177129745483,
+          0.8941177129745483,
+          0.8941177129745483
+        ],
+        [
+          0.2392157018184662,
+          0.9254902601242065,
+          0.9254902601242065,
+          0.9254902601242065,
+          0.9254902601242065,
+          0.9254902601242065,
+          0.9254902601242065,
+          0.9254902601242065
+        ],
+        [
+          0.2352941334247589,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.14509804546833038,
+          0.988235354423523,
+          0.988235354423523,
+          0.988235354423523,
+          0.988235354423523,
+          0.988235354423523,
+          0.988235354423523,
+          0.988235354423523
+        ]
+      ],
+      "bias_voltage_V": [
+        0.13333334028720856,
+        0.9960784912109375,
+        0.9960784912109375,
+        0.9960784912109375,
+        0.9960784912109375,
+        0.9960784912109375,
+        0.9960784912109375,
+        0.9960784912109375
+      ],
+      "resistance_u8": [
+        [
+          254,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          254,
+          19,
+          19,
+          19,
+          19,
+          19,
+          19,
+          19
+        ],
+        [
+          255,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          253,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        [
+          251,
+          228,
+          228,
+          228,
+          228,
+          228,
+          228,
+          228
+        ],
+        [
+          61,
+          236,
+          236,
+          236,
+          236,
+          236,
+          236,
+          236
+        ],
+        [
+          60,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          37,
+          252,
+          252,
+          252,
+          252,
+          252,
+          252,
+          252
+        ]
+      ],
+      "bias_u8": [
+        34,
+        254,
+        254,
+        254,
+        254,
+        254,
+        254,
+        254
+      ]
+    }
+  ],
+  "action_tables": {
+    "0": [
+      "DDRU",
+      "DDRR",
+      "DRUL",
+      "DRUR",
+      "DRDL",
+      "DRDR",
+      "DRRU",
+      "DRRD",
+      "RDDL",
+      "RDDR",
+      "RDLU",
+      "RDLD",
+      "RDRU",
+      "RDRD",
+      "RRDD",
+      "RRDL"
+    ],
+    "1": [
+      "DDLU",
+      "DDRU",
+      "DLUR",
+      "DLDR",
+      "DRUL",
+      "DRDL",
+      "LDDR",
+      "LDRU",
+      "LDRD",
+      "LDRR",
+      "RDDL",
+      "RDLU",
+      "RDLD",
+      "RDLL"
+    ],
+    "2": [
+      "DDLU",
+      "DDLL",
+      "DLUL",
+      "DLUR",
+      "DLDL",
+      "DLDR",
+      "DLLU",
+      "DLLD",
+      "LDDL",
+      "LDDR",
+      "LDLU",
+      "LDLD",
+      "LDRU",
+      "LDRD",
+      "LLDD",
+      "LLDR"
+    ],
+    "3": [
+      "URDD",
+      "URDL",
+      "URDR",
+      "URRD",
+      "DRUU",
+      "DRUL",
+      "DRUR",
+      "DRRU",
+      "RULD",
+      "RURD",
+      "RDLU",
+      "RDRU",
+      "RRUL",
+      "RRDL"
+    ],
+    "4": [
+      "ULDD",
+      "ULDR",
+      "URDD",
+      "URDL",
+      "DLUU",
+      "DLUR",
+      "DRUU",
+      "DRUL",
+      "LURD",
+      "LURR",
+      "LDRU",
+      "LDRR",
+      "RULD",
+      "RULL",
+      "RDLU",
+      "RDLL"
+    ],
+    "5": [
+      "ULDD",
+      "ULDL",
+      "ULDR",
+      "ULLD",
+      "DLUU",
+      "DLUL",
+      "DLUR",
+      "DLLU",
+      "LULD",
+      "LURD",
+      "LDLU",
+      "LDRU",
+      "LLUR",
+      "LLDR"
+    ],
+    "6": [
+      "UURD",
+      "UURR",
+      "URUL",
+      "URUR",
+      "URDL",
+      "URDR",
+      "URRU",
+      "URRD",
+      "RUUL",
+      "RUUR",
+      "RULU",
+      "RULD",
+      "RURU",
+      "RURD",
+      "RRUU",
+      "RRUL"
+    ],
+    "7": [
+      "UULD",
+      "UURD",
+      "ULUR",
+      "ULDR",
+      "URUL",
+      "URDL",
+      "LUUR",
+      "LURU",
+      "LURD",
+      "LURR",
+      "RUUL",
+      "RULU",
+      "RULD",
+      "RULL"
+    ],
+    "8": [
+      "UULD",
+      "UULL",
+      "ULUL",
+      "ULUR",
+      "ULDL",
+      "ULDR",
+      "ULLU",
+      "ULLD",
+      "LUUL",
+      "LUUR",
+      "LULU",
+      "LULD",
+      "LURU",
+      "LURD",
+      "LLUU",
+      "LLUR"
+    ]
+  },
+  "training_noise": {
+    "distribution": "zero_mean_truncated_gaussian",
+    "std_V": 0.001,
+    "hard_limit_V": 0.01,
+    "applied_to": "external_input_only"
+  },
+  "supervision_rows": 24,
+  "metrics": {
+    "clean_float": {
+      "mse_V2": 0.0037766452878713608,
+      "max_absolute_error_V": 0.41821759939193726,
+      "channel_accuracy": 0.90625,
+      "full_8_accuracy": 0.25,
+      "rejection_rate": 0.03125,
+      "sample_count": 24,
+      "quantized_parameters": false,
+      "input_noise_std_V": 0.0,
+      "input_noise_limit_V": 0.0,
+      "trials": 1
+    },
+    "bounded_noise_float": {
+      "mse_V2": 0.003775599633809179,
+      "max_absolute_error_V": 0.41918545961380005,
+      "channel_accuracy": 0.90625,
+      "full_8_accuracy": 0.25,
+      "rejection_rate": 0.03802083333333333,
+      "sample_count": 480,
+      "quantized_parameters": false,
+      "input_noise_std_V": 0.001,
+      "input_noise_limit_V": 0.01,
+      "trials": 20
+    },
+    "clean_u8": {
+      "mse_V2": 0.003778979958345493,
+      "max_absolute_error_V": 0.41828250885009766,
+      "channel_accuracy": 0.90625,
+      "full_8_accuracy": 0.25,
+      "rejection_rate": 0.036458333333333336,
+      "sample_count": 24,
+      "quantized_parameters": true,
+      "input_noise_std_V": 0.0,
+      "input_noise_limit_V": 0.0,
+      "trials": 1,
+      "solved_within_4": 6,
+      "solve_within_4_rate": 0.25,
+      "shortest_solved": 6,
+      "solve_by_distance": {
+        "1": {
+          "attempts": 2,
+          "solved_within_4": 1,
+          "shortest_solved": 1
+        },
+        "2": {
+          "attempts": 4,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        },
+        "3": {
+          "attempts": 5,
+          "solved_within_4": 2,
+          "shortest_solved": 2
+        },
+        "4": {
+          "attempts": 13,
+          "solved_within_4": 3,
+          "shortest_solved": 3
+        }
+      }
+    }
+  },
+  "layer_ranges": [
+    {
+      "layer": 1,
+      "input_min_V": 0.20399999618530273,
+      "input_max_V": 0.47600001096725464,
+      "current_min_mA": 0.07424559444189072,
+      "current_max_mA": 0.9780149459838867,
+      "resistance_min_kOhm": 9.999997928389348e-06,
+      "resistance_max_kOhm": 0.9999899864196777,
+      "bias_min_V": 0.15022742748260498,
+      "bias_max_V": 0.9651012420654297,
+      "raw_min_V": 0.6620287895202637,
+      "raw_max_V": 3.1225526332855225,
+      "output_min_V": 0.0735587552189827,
+      "output_max_V": 0.3469502925872803
+    },
+    {
+      "layer": 2,
+      "input_min_V": 0.0735587552189827,
+      "input_max_V": 0.3469502925872803,
+      "current_min_mA": 0.16811583936214447,
+      "current_max_mA": 0.9864997863769531,
+      "resistance_min_kOhm": 9.999997928389348e-06,
+      "resistance_max_kOhm": 0.9987408518791199,
+      "bias_min_V": 0.13181018829345703,
+      "bias_max_V": 0.9977856874465942,
+      "raw_min_V": 2.795750617980957,
+      "raw_max_V": 5.452004909515381,
+      "output_min_V": 0.310638964176178,
+      "output_max_V": 0.6057783365249634
+    }
+  ],
+  "evaluation": {
+    "validation_clean_u8": {
+      "mse_V2": 0.008982008323073387,
+      "max_absolute_error_V": 0.4260769188404083,
+      "channel_accuracy": 0.9166666666666666,
+      "full_8_accuracy": 0.3333333333333333,
+      "rejection_rate": 0.041666666666666664,
+      "sample_count": 3,
+      "quantized_parameters": true,
+      "input_noise_std_V": 0.0,
+      "input_noise_limit_V": 0.0,
+      "trials": 1,
+      "solved_within_4": 1,
+      "solve_within_4_rate": 0.3333333333333333,
+      "shortest_solved": 1,
+      "solve_by_distance": {
+        "1": {
+          "attempts": 0,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        },
+        "2": {
+          "attempts": 0,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        },
+        "3": {
+          "attempts": 1,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        },
+        "4": {
+          "attempts": 2,
+          "solved_within_4": 1,
+          "shortest_solved": 1
+        }
+      }
+    },
+    "validation_noisy_u8": {
+      "mse_V2": 0.008978796439866226,
+      "max_absolute_error_V": 0.4286384582519531,
+      "channel_accuracy": 0.9166666666666666,
+      "full_8_accuracy": 0.3333333333333333,
+      "rejection_rate": 0.052083333333333336,
+      "sample_count": 60,
+      "quantized_parameters": true,
+      "input_noise_std_V": 0.001,
+      "input_noise_limit_V": 0.01,
+      "trials": 20,
+      "solved_within_4": 20,
+      "solve_within_4_rate": 0.3333333333333333,
+      "shortest_solved": 20,
+      "solve_by_distance": {
+        "1": {
+          "attempts": 0,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        },
+        "2": {
+          "attempts": 0,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        },
+        "3": {
+          "attempts": 20,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        },
+        "4": {
+          "attempts": 40,
+          "solved_within_4": 20,
+          "shortest_solved": 20
+        }
+      }
+    },
+    "test_clean_u8": {
+      "mse_V2": 0.007626381392280261,
+      "max_absolute_error_V": 0.27089327573776245,
+      "channel_accuracy": 0.875,
+      "full_8_accuracy": 0.0,
+      "rejection_rate": 0.0,
+      "sample_count": 3,
+      "quantized_parameters": true,
+      "input_noise_std_V": 0.0,
+      "input_noise_limit_V": 0.0,
+      "trials": 1,
+      "solved_within_4": 0,
+      "solve_within_4_rate": 0.0,
+      "shortest_solved": 0,
+      "solve_by_distance": {
+        "1": {
+          "attempts": 0,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        },
+        "2": {
+          "attempts": 0,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        },
+        "3": {
+          "attempts": 2,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        },
+        "4": {
+          "attempts": 1,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        }
+      }
+    },
+    "test_noisy_u8": {
+      "mse_V2": 0.007602986072500547,
+      "max_absolute_error_V": 0.27263373136520386,
+      "channel_accuracy": 0.875,
+      "full_8_accuracy": 0.0,
+      "rejection_rate": 0.027083333333333334,
+      "sample_count": 60,
+      "quantized_parameters": true,
+      "input_noise_std_V": 0.001,
+      "input_noise_limit_V": 0.01,
+      "trials": 20,
+      "solved_within_4": 0,
+      "solve_within_4_rate": 0.0,
+      "shortest_solved": 0,
+      "solve_by_distance": {
+        "1": {
+          "attempts": 0,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        },
+        "2": {
+          "attempts": 0,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        },
+        "3": {
+          "attempts": 40,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        },
+        "4": {
+          "attempts": 20,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        }
+      }
+    },
+    "train_noisy_u8": {
+      "mse_V2": 0.0037796713256587583,
+      "max_absolute_error_V": 0.4189431667327881,
+      "channel_accuracy": 0.90625,
+      "full_8_accuracy": 0.25,
+      "rejection_rate": 0.03854166666666667,
+      "sample_count": 480,
+      "quantized_parameters": true,
+      "input_noise_std_V": 0.001,
+      "input_noise_limit_V": 0.01,
+      "trials": 20,
+      "solved_within_4": 120,
+      "solve_within_4_rate": 0.25,
+      "shortest_solved": 120,
+      "solve_by_distance": {
+        "1": {
+          "attempts": 40,
+          "solved_within_4": 20,
+          "shortest_solved": 20
+        },
+        "2": {
+          "attempts": 80,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        },
+        "3": {
+          "attempts": 100,
+          "solved_within_4": 40,
+          "shortest_solved": 40
+        },
+        "4": {
+          "attempts": 260,
+          "solved_within_4": 60,
+          "shortest_solved": 60
+        }
+      }
+    },
+    "epochs_completed": 190,
+    "split": {
+      "train": 24,
+      "validation": 3,
+      "test": 3
+    },
+    "status": "TRAINING_COMPLETE",
+    "best_epoch": 80,
+    "clean_float": {
+      "mse_V2": 0.0037766452878713608,
+      "max_absolute_error_V": 0.41821759939193726,
+      "channel_accuracy": 0.90625,
+      "full_8_accuracy": 0.25,
+      "rejection_rate": 0.03125,
+      "sample_count": 24,
+      "quantized_parameters": false,
+      "input_noise_std_V": 0.0,
+      "input_noise_limit_V": 0.0,
+      "trials": 1
+    },
+    "bounded_noise_float": {
+      "mse_V2": 0.003775599633809179,
+      "max_absolute_error_V": 0.41918545961380005,
+      "channel_accuracy": 0.90625,
+      "full_8_accuracy": 0.25,
+      "rejection_rate": 0.03802083333333333,
+      "sample_count": 480,
+      "quantized_parameters": false,
+      "input_noise_std_V": 0.001,
+      "input_noise_limit_V": 0.01,
+      "trials": 20
+    },
+    "clean_u8": {
+      "mse_V2": 0.003778979958345493,
+      "max_absolute_error_V": 0.41828250885009766,
+      "channel_accuracy": 0.90625,
+      "full_8_accuracy": 0.25,
+      "rejection_rate": 0.036458333333333336,
+      "sample_count": 24,
+      "quantized_parameters": true,
+      "input_noise_std_V": 0.0,
+      "input_noise_limit_V": 0.0,
+      "trials": 1,
+      "solved_within_4": 6,
+      "solve_within_4_rate": 0.25,
+      "shortest_solved": 6,
+      "solve_by_distance": {
+        "1": {
+          "attempts": 2,
+          "solved_within_4": 1,
+          "shortest_solved": 1
+        },
+        "2": {
+          "attempts": 4,
+          "solved_within_4": 0,
+          "shortest_solved": 0
+        },
+        "3": {
+          "attempts": 5,
+          "solved_within_4": 2,
+          "shortest_solved": 2
+        },
+        "4": {
+          "attempts": 13,
+          "solved_within_4": 3,
+          "shortest_solved": 3
+        }
+      }
+    },
+    "checkpoint": "D:\\Neural\\klotski\\traning_log\\起点46_下降段校准初值_20261117_204135_096794\\best_model.pt",
+    "export": "D:\\Neural\\klotski\\traning_log\\起点46_下降段校准初值_20261117_204135_096794\\parameters.json",
+    "log_directory": "D:\\Neural\\klotski\\traning_log\\起点46_下降段校准初值_20261117_204135_096794",
+    "elapsed_seconds": 65530.889
+  }
+}
