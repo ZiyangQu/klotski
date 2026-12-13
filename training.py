@@ -30,7 +30,7 @@ if hasattr(sys.stderr, "reconfigure"):
 # ======================== 训练参数：通常只修改本区 ========================
 
 # 本次实验名称；日志目录自动添加时间戳，所以重复名称也不会覆盖。
-RUN_NAME = '前两层改善'
+RUN_NAME = '非STOP提高学习率'
 # 从左上到右下九个棋盘位置的标称输入电压，单位V。
 INPUT_POSITION_LEVELS_V = klotski.INPUT_LEVELS_V
 # 位置电压表的优化学习率；0固定标称电压。
@@ -41,14 +41,14 @@ MAX_SOLVE_STEPS = 31
 TRAIN_MAX_SOLVE_STEPS = 31
 # 从距离范围内的棋盘无放回随机抽样数量；0表示全部。
 SAMPLE_LIMIT = 32
-# 小样本诊断：按步数区间均匀随机抽样，按训练集指标选择最佳模型。
+# 小样本诊断：按步数区间均匀随机抽样，按训练集移动动作命中率选优。
 SMALL_FIT_DIAGNOSTIC = True
 # 优化轮数；一轮表示监督表中的每个样本被读取一次。
-EPOCHS = 5000
+EPOCHS = 6000
 # 每次参数更新使用的棋盘数量；加入5～6步棋盘时训练集共83盘。
 BATCH_SIZE = 8
 # Adam初始学习率；损失振荡时降低，下降过慢时可小幅提高。
-LEARNING_RATE = 0.01
+LEARNING_RATE = 0.02
 # Adam一阶矩衰减系数，无单位，范围0～1。
 ADAM_BETA1 = 0.9
 # Adam二阶矩衰减系数，无单位，范围0～1。
@@ -100,8 +100,8 @@ DECODE_MARGIN_RATIO = 0.8
 # 未见棋盘分别占全部样本的10%，按棋盘划分后再生成噪声。
 VALIDATION_FRACTION = 0.1
 TEST_FRACTION = 0.1
-# 连续多少次验证未改善即停止。
-EARLY_STOPPING_EVALUATIONS = 50
+# 连续多少次评估未改善即停止；0关闭早停，确保对照实验跑满指定轮数。
+EARLY_STOPPING_EVALUATIONS = 0
 # 每隔多少轮记录一次正式验证指标。
 METRIC_INTERVAL = 10
 # 为训练集噪声诊断使用独立随机数流，避免测量频率改变后续训练噪声。
@@ -225,7 +225,7 @@ def create_run_directory(args):
     configuration["created_at"] = created_at.isoformat()
     configuration["model"] = klotski.checkpoint_metadata(input_levels_v=INPUT_POSITION_LEVELS_V)
     configuration["small_fit_diagnostic"] = SMALL_FIT_DIAGNOSTIC
-    configuration["selection_basis"] = "training_channel_accuracy" if SMALL_FIT_DIAGNOSTIC else "validation_metrics"
+    configuration["selection_basis"] = "training_move_accuracy" if SMALL_FIT_DIAGNOSTIC else "validation_metrics"
     configuration["max_solve_steps"] = MAX_SOLVE_STEPS
     configuration["train_max_solve_steps"] = TRAIN_MAX_SOLVE_STEPS
     configuration["input_level_learning_rate"] = INPUT_LEVEL_LEARNING_RATE
@@ -423,6 +423,12 @@ def new_metric_accumulator():
         "absolute_error_max_V": 0.0,
         "channel_correct": 0,
         "channel_count": 0,
+        # 按监督标签区分移动和STOP，累计各路命中数、目标数及移动电压平方误差（V²）。
+        "move_correct_by_channel": [0] * klotski.OUTPUT_PORTS,
+        "move_count_by_channel": [0] * klotski.OUTPUT_PORTS,
+        "move_squared_error_sum": 0.0,
+        # 目标为移动却被有效解码成STOP的次数，拒判单独计入总拒判数。
+        "move_as_stop": 0,
         "full_8_correct": 0,
         "sample_count": 0,
         "rejected_channels": 0,
@@ -453,6 +459,16 @@ def update_metric_accumulator(accumulator, prediction_v, target_v, torch):
     accepted = prediction_min_distance_v <= klotski.OUTPUT_TOLERANCE_V + klotski.EPSILON
     correct = accepted & (prediction_codes == target_codes)
 
+    # move：只排除目标为STOP的位置，误报STOP、错码和拒判均保留在移动分母内。
+    move = target_codes != klotski.STOP_CODE
+    # move_hits、move_counts：每路在本批次中的移动命中数和目标数。
+    move_hits, move_counts = torch.stack((correct & move, move)).sum(dim=1).tolist()
+    for index, (hits, count) in enumerate(zip(move_hits, move_counts)):
+        accumulator["move_correct_by_channel"][index] += hits
+        accumulator["move_count_by_channel"][index] += count
+    accumulator["move_squared_error_sum"] += float((absolute_error_v.square() * move).sum().item())
+    accumulator["move_as_stop"] += int((move & accepted & (prediction_codes == klotski.STOP_CODE)).sum().item())
+
     accumulator["channel_correct"] += int(correct.sum().item())
     accumulator["channel_count"] += correct.numel()
     accumulator["full_8_correct"] += int(correct.all(dim=1).sum().item())
@@ -464,10 +480,25 @@ def finish_metrics(accumulator):
     """将累计量转换成可保存的监督表指标。"""
     channel_count = max(accumulator["channel_count"], 1)
     sample_count = max(accumulator["sample_count"], 1)
+    # 先对全表求和再算比例，避免各批次、各路的移动目标数量不同造成偏差。
+    move_count = sum(accumulator["move_count_by_channel"])
+    move_correct = sum(accumulator["move_correct_by_channel"])
+    stop_count = accumulator["channel_count"] - move_count
+    stop_correct = accumulator["channel_correct"] - move_correct
     return {
         "mse_V2": accumulator["squared_error_sum"] / channel_count,
         "max_absolute_error_V": accumulator["absolute_error_max_V"],
         "channel_accuracy": accumulator["channel_correct"] / channel_count,
+        "move_correct": move_correct,
+        "move_count": move_count,
+        "move_accuracy": move_correct / move_count if move_count else None,
+        "move_mse_V2": accumulator["move_squared_error_sum"] / move_count if move_count else None,
+        "move_as_stop": accumulator["move_as_stop"],
+        "move_correct_by_channel": accumulator["move_correct_by_channel"],
+        "move_count_by_channel": accumulator["move_count_by_channel"],
+        "stop_correct": stop_correct,
+        "stop_count": stop_count,
+        "stop_accuracy": stop_correct / stop_count if stop_count else None,
         "full_8_accuracy": accumulator["full_8_correct"] / sample_count,
         "rejection_rate": accumulator["rejected_channels"] / channel_count,
         "sample_count": accumulator["sample_count"],
@@ -1254,7 +1285,9 @@ def train(args):
                 -validation_clean["mse_V2"],
             )
             if SMALL_FIT_DIAGNOSTIC:
-                key = (last_clean_metrics["channel_accuracy"], last_robust_metrics["channel_accuracy"], -last_clean_metrics["mse_V2"])
+                # 只用移动目标选优，干净命中率相同时先比带噪命中率，再比干净移动电压MSE。
+                key = (last_clean_metrics["move_accuracy"], last_robust_metrics["move_accuracy"],
+                       -last_clean_metrics["move_mse_V2"])
             if best_key is None or key > best_key:
                 best_key = key
                 best_epoch = epoch
@@ -1315,7 +1348,7 @@ def train(args):
                 tensorboard_log_parameters(writer, model, epoch, args.quantized_training)
             writer.flush()
 
-        if should_measure and stale_evaluations >= EARLY_STOPPING_EVALUATIONS:
+        if should_measure and EARLY_STOPPING_EVALUATIONS > 0 and stale_evaluations >= EARLY_STOPPING_EVALUATIONS:
             print(f"验证指标连续{stale_evaluations}次未改善，提前停止。", flush=True)
             break
 
