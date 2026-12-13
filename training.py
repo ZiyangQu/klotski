@@ -30,7 +30,7 @@ if hasattr(sys.stderr, "reconfigure"):
 # ======================== 训练参数：通常只修改本区 ========================
 
 # 本次实验名称；日志目录自动添加时间戳，所以重复名称也不会覆盖。
-RUN_NAME = '非STOP提高学习率'
+RUN_NAME = '第三层平移120mV'
 # 从左上到右下九个棋盘位置的标称输入电压，单位V。
 INPUT_POSITION_LEVELS_V = klotski.INPUT_LEVELS_V
 # 位置电压表的优化学习率；0固定标称电压。

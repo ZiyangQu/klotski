@@ -17,18 +17,39 @@ import training
 
 class ShiftedBasisTest(unittest.TestCase):
     def test_shift_matches_original_curve(self):
-        layer = code.make_model().layers[0]
+        model = code.make_model()
+        self.assertEqual(code.BASIS_SHIFTS_V, (0.0, 0.2, 0.4, 0.6, 0.8))
+        self.assertEqual(code.FINAL_BASIS_SHIFTS_V, (0.0, 0.12, 0.24, 0.36, 0.48))
+        shifts_by_layer = (code.BASIS_SHIFTS_V, code.BASIS_SHIFTS_V, code.FINAL_BASIS_SHIFTS_V)
         # 电压网格包含边界及每个平移起点，单位V。
         grid_v = torch.linspace(0.0, 1.0, 2001)
         inputs_v = grid_v[:, None].expand(-1, code.NODE_COUNT)
-        _, trace = layer(inputs_v, return_trace=True)
-        currents_ma = trace["diode_current_mA"][:, 0]
         original_ma = torch.tensor(code.DIODE_CURRENT_LUT_MA)
-        for basis, shift_v in enumerate(code.BASIS_SHIFTS_V):
-            offset = round(shift_v / code.DIODE_LUT_STEP_V)
-            expected_ma = torch.zeros_like(grid_v)
-            expected_ma[offset:] = original_ma[:len(grid_v) - offset]
-            torch.testing.assert_close(currents_ma[:, basis], expected_ma, atol=2e-6, rtol=2e-5)
+        for index, (layer, shifts) in enumerate(zip(model.layers, shifts_by_layer), 1):
+            with self.subTest(layer=index):
+                _, trace = layer(inputs_v, return_trace=True)
+                currents_ma = trace["diode_current_mA"][:, 0]
+                for basis, shift_v in enumerate(shifts):
+                    offset = round(shift_v / code.DIODE_LUT_STEP_V)
+                    expected_ma = torch.zeros_like(grid_v)
+                    expected_ma[offset:] = original_ma[:len(grid_v) - offset]
+                    torch.testing.assert_close(currents_ma[:, basis], expected_ma, atol=2e-6, rtol=2e-5)
+
+    @torch.no_grad()
+    def test_only_output_layer_changes_for_identical_parameters(self):
+        current = code.make_model()
+        previous = code.make_model(architecture=code._LEGACY_BALANCED_HIDDEN)
+        current.load_state_dict(previous.state_dict())
+        # 同一组参数和九种空白位置下，前两层的电压须完全一致。
+        levels_v = torch.tensor(code.INPUT_LEVELS_V)
+        inputs_v = torch.stack([levels_v[torch.arange(9) != blank] for blank in range(9)])
+        for quantized in (False, True):
+            output, traces = current(inputs_v, quantized=quantized, return_traces=True)
+            reference, old_traces = previous(inputs_v, quantized=quantized, return_traces=True)
+            for index in (0, 1):
+                torch.testing.assert_close(traces[index]["output_voltage_V"],
+                                           old_traces[index]["output_voltage_V"], rtol=0, atol=0)
+            self.assertFalse(torch.allclose(output, reference))
 
     def test_independent_connection_weights_and_bias(self):
         layer = code.make_model().layers[0]
@@ -100,10 +121,23 @@ class ShiftedBasisTest(unittest.TestCase):
             self.assertLessEqual(float(model(noisy_v, quantized=True).max()), 1.0)
 
     def test_balanced_hidden_scaling_bound_and_reachability(self):
-        model = code.make_model()
         scaling = code.balanced_hidden_scaling()
+        self.assertEqual(scaling["layer_output_divisors"], (12.7895, 12.7895, 16.5243))
+        self.assertAlmostEqual(scaling["layer_raw_upper_V"][-1], 16.524239125227687, places=9)
+        self.assertAlmostEqual(scaling["minimum_single_board_max_output_V"], 16.524239125227687 / 16.5243,
+                               places=8)
+        self._check_balanced_reachability(code.make_model())
+
+    def test_legacy_balanced_hidden_scaling_bound_and_reachability(self):
+        scaling = code.balanced_hidden_scaling(architecture=code._LEGACY_BALANCED_HIDDEN)
         self.assertEqual(scaling["layer_output_divisors"], (12.7895, 12.7895, 16.6979))
         self.assertAlmostEqual(scaling["minimum_single_board_max_output_V"], 0.7822912091715051, places=8)
+        model = code.make_model(architecture=code._LEGACY_BALANCED_HIDDEN)
+        for layer in model.layers:
+            torch.testing.assert_close(layer.basis_shifts_v, torch.tensor(code.BASIS_SHIFTS_V))
+        self._check_balanced_reachability(model)
+
+    def _check_balanced_reachability(self, model):
         self.assertLess(model.layers[0].output_divisor, code.LAYER_OUTPUT_DIVISOR)
         self.assertLess(model.layers[1].output_divisor, code.LAYER_OUTPUT_DIVISOR)
 
@@ -142,15 +176,23 @@ class ShiftedBasisTest(unittest.TestCase):
                     set_uniform_scale(layer, 1.0)
                 value_v = inputs_v
                 # 各层输出独立可调，选取下一层最有利的输入电压。
-                for layer in model.layers[:-1]:
+                for index, layer in enumerate(model.layers[:-1]):
                     maximum = float(layer(value_v)[0, 0])
-                    candidates = [maximum] + [i * code.DIODE_LUT_STEP_V for i in range(code.DIODE_LUT_POINT_COUNT)
-                                              if i * code.DIODE_LUT_STEP_V <= maximum]
-                    peak_v = max(candidates, key=code._basis_sum_at_voltage_ma)
+                    if index == 1 and model.architecture == code.ARCHITECTURE:
+                        # 末层平移间隔为0.12 V时，叠加电流在0.5625 V达到峰值。
+                        peak_v = 0.5625
+                        self.assertGreaterEqual(maximum, peak_v)
+                    else:
+                        candidates = [maximum] + [i * code.DIODE_LUT_STEP_V
+                                                  for i in range(code.DIODE_LUT_POINT_COUNT)
+                                                  if i * code.DIODE_LUT_STEP_V <= maximum]
+                        peak_v = max(candidates, key=code._basis_sum_at_voltage_ma)
                     set_uniform_scale(layer, peak_v / maximum)
                     value_v = layer(value_v)
                 maximum = float(model.layers[-1](value_v)[0, 0])
                 self.assertGreaterEqual(maximum, 0.74)
+                if model.architecture == code.ARCHITECTURE:
+                    self.assertAlmostEqual(maximum, 16.524239125227687 / 16.5243, places=5)
                 set_uniform_scale(model.layers[-1], 0.74 / maximum)
                 torch.testing.assert_close(model(inputs_v), torch.full((1, 8), 0.74), atol=2e-6, rtol=0)
 
@@ -183,7 +225,8 @@ class ShiftedBasisTest(unittest.TestCase):
 
     def test_export_and_checkpoint_roundtrip(self):
         # 以结构标识区分平移网络和其他模型，覆盖三层及五层检查点。
-        architectures = [*code._SHIFTED_ARCHITECTURES.items(), (3, code._LEGACY_LAST_LAYER_SCALED),
+        architectures = [*code._SHIFTED_ARCHITECTURES.items(), (3, code._LEGACY_BALANCED_HIDDEN),
+                         (3, code._LEGACY_LAST_LAYER_SCALED),
                          (3, code._LEGACY_THREE_LAYER_SHIFTED), *code._ARCHITECTURES_BY_LAYER_COUNT.items()]
         inputs_v = torch.stack([torch.tensor(code.INPUT_LEVELS_V)[torch.randperm(9)[:8]] for _ in range(4)])
         with tempfile.TemporaryDirectory() as directory:
@@ -203,8 +246,20 @@ class ShiftedBasisTest(unittest.TestCase):
                     self.assertEqual(exported["resistance_axes"], ["input", "output", "basis"])
                     if code._uses_per_layer_divisors(architecture):
                         if architecture == code.ARCHITECTURE:
+                            self.assertEqual(exported["format_version"], 11)
+                            self.assertEqual(exported["layer_output_divisors"], [12.7895, 12.7895, 16.5243])
+                            self.assertEqual(exported["layer_basis_shifts_V"],
+                                             [list(code.BASIS_SHIFTS_V), list(code.BASIS_SHIFTS_V),
+                                              list(code.FINAL_BASIS_SHIFTS_V)])
+                            self.assertEqual(exported["layer_basis_sum_max_mA"][:2], [code.BASIS_SUM_MAX_MA] * 2)
+                            self.assertAlmostEqual(exported["layer_basis_sum_max_mA"][2], 1.9405298906534612,
+                                                   places=10)
+                            self.assertNotIn("basis_shifts_V", exported)
+                            self.assertNotIn("basis_sum_max_mA", exported)
+                        elif architecture == code._LEGACY_BALANCED_HIDDEN:
                             self.assertEqual(exported["format_version"], 10)
                             self.assertEqual(exported["layer_output_divisors"], [12.7895, 12.7895, 16.6979])
+                            self.assertEqual(exported["basis_shifts_V"], list(code.BASIS_SHIFTS_V))
                         else:
                             self.assertEqual(exported["format_version"], 9)
                             self.assertEqual(exported["layer_output_divisors"],
@@ -227,7 +282,14 @@ class ShiftedBasisTest(unittest.TestCase):
                         torch.testing.assert_close(manual_v, next_v)
                         value_v = next_v
                     invalid = copy.deepcopy(checkpoint)
-                    invalid["basis_shifts_V"][1] = 0.3
+                    if architecture == code.ARCHITECTURE:
+                        invalid["layer_basis_sum_max_mA"][-1] = code.BASIS_SUM_MAX_MA
+                        with self.assertRaises(ValueError):
+                            code._validate_checkpoint(invalid)
+                        invalid = copy.deepcopy(checkpoint)
+                        invalid["layer_basis_shifts_V"][-1] = list(code.BASIS_SHIFTS_V)
+                    else:
+                        invalid["basis_shifts_V"][1] = 0.3
                     with self.assertRaises(ValueError):
                         code._validate_checkpoint(invalid)
 

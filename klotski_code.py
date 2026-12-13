@@ -47,13 +47,15 @@ EPSILON = 1e-9
 # 三层8→8网络；每条连接独立叠加五个固定平移的二极管基函数。
 NODE_COUNT = 8
 MODEL_LAYERS = 3
-# 向右平移量，单位V；固定器件参数，不参与训练。
+# 前两层与末层各自的右移量，单位V；固定器件参数，不参与训练。
 BASIS_SHIFTS_V = (0.0, 0.2, 0.4, 0.6, 0.8)
+FINAL_BASIS_SHIFTS_V = (0.0, 0.12, 0.24, 0.36, 0.48)
 BASIS_COUNT = len(BASIS_SHIFTS_V)
 PARAMETERS_PER_LAYER = NODE_COUNT * NODE_COUNT * BASIS_COUNT + NODE_COUNT
 MODEL_PARAMETER_COUNT = MODEL_LAYERS * PARAMETERS_PER_LAYER
-FORMAT_VERSION = 10
-ARCHITECTURE = "three_layer_8x8_shifted_basis_tdkan_balanced_hidden"
+FORMAT_VERSION = 11
+ARCHITECTURE = "three_layer_8x8_shifted_basis_tdkan_final_120mv"
+_LEGACY_BALANCED_HIDDEN = "three_layer_8x8_shifted_basis_tdkan_balanced_hidden"
 _LEGACY_THREE_LAYER_SHIFTED = "three_layer_8x8_shifted_basis_tdkan"
 _LEGACY_LAST_LAYER_SCALED = "three_layer_8x8_shifted_basis_tdkan_board_scaled"
 # 平移网络的结构标识与层数一一对应，用于检查点加载。
@@ -157,15 +159,26 @@ def _load_diode_current_lut_ma(path=DIODE_LUT_CSV_PATH):
 DIODE_LUT_CSV_SHA256 = _file_sha256(DIODE_LUT_CSV_PATH)
 DIODE_CURRENT_LUT_MA = _load_diode_current_lut_ma()
 DIODE_CURRENT_MAX_MA = max(DIODE_CURRENT_LUT_MA)
-# 所有平移均为网格步长的整数倍，叠加曲线仍在该网格上分段线性。
-# basis_sum_max_ma：同一路输入五条基函数之和的精确最大值，单位mA。
-_BASIS_SHIFT_GRID_STEPS = tuple(round(shift / DIODE_LUT_STEP_V) for shift in BASIS_SHIFTS_V)
-_BASIS_SUM_LUT_MA = tuple(
-    sum(DIODE_CURRENT_LUT_MA[index - offset] if index >= offset else 0.0
-        for offset in _BASIS_SHIFT_GRID_STEPS)
-    for index in range(DIODE_LUT_POINT_COUNT)
-)
+
+
+def _basis_sum_lut_ma(shifts_v):
+    """同一路输入的五条平移曲线叠加电流，单位mA，平移量须与电压网格对齐。"""
+    offsets = tuple(round(shift / DIODE_LUT_STEP_V) for shift in shifts_v)
+    if len(offsets) != BASIS_COUNT or any(
+        shift < 0 or abs(shift - offset * DIODE_LUT_STEP_V) > 1e-12
+        for shift, offset in zip(shifts_v, offsets)
+    ):
+        raise ValueError("五个平移量均须为电压网格步长的非负整数倍")
+    return tuple(
+        sum(DIODE_CURRENT_LUT_MA[index - offset] if index >= offset else 0.0 for offset in offsets)
+        for index in range(DIODE_LUT_POINT_COUNT)
+    )
+
+
+_BASIS_SUM_LUT_MA = _basis_sum_lut_ma(BASIS_SHIFTS_V)
+_FINAL_BASIS_SUM_LUT_MA = _basis_sum_lut_ma(FINAL_BASIS_SHIFTS_V)
 BASIS_SUM_MAX_MA = max(_BASIS_SUM_LUT_MA)
+FINAL_BASIS_SUM_MAX_MA = max(_FINAL_BASIS_SUM_LUT_MA)
 # mA×kΩ=V；使用实际叠加上界，避免按40条支路各自峰值过度压缩。
 LAYER_RAW_VOLTAGE_MAX_V = (
     NODE_COUNT * BASIS_SUM_MAX_MA * WEIGHT_RESISTANCE_MAX_KOHM + BIAS_VOLTAGE_MAX_V
@@ -174,22 +187,20 @@ LAYER_RAW_VOLTAGE_MAX_V = (
 LAYER_OUTPUT_DIVISOR = LAYER_RAW_VOLTAGE_MAX_V
 
 
-def _basis_sum_at_voltage_ma(voltage_v):
+def _basis_sum_at_voltage_ma(voltage_v, lut_ma=_BASIS_SUM_LUT_MA):
     """五条平移基函数在同一电压处的总电流，单位mA；分段线性插值。"""
     position = min(1.0, max(0.0, voltage_v)) / DIODE_LUT_STEP_V
     index = min(int(position), DIODE_LUT_POINT_COUNT - 2)
     fraction = position - index
-    return _BASIS_SUM_LUT_MA[index] + fraction * (
-        _BASIS_SUM_LUT_MA[index + 1] - _BASIS_SUM_LUT_MA[index]
-    )
+    return lut_ma[index] + fraction * (lut_ma[index + 1] - lut_ma[index])
 
 
-def _max_basis_sum_ma(lower_v, upper_v):
+def _max_basis_sum_ma(lower_v, upper_v, lut_ma=_BASIS_SUM_LUT_MA):
     """分段线性函数在闭区间的最大值只可能出现在端点或网格点。"""
     start = math.ceil(lower_v / DIODE_LUT_STEP_V)
     stop = math.floor(upper_v / DIODE_LUT_STEP_V) + 1
-    return max(_basis_sum_at_voltage_ma(lower_v), _basis_sum_at_voltage_ma(upper_v),
-               max(_BASIS_SUM_LUT_MA[start:stop], default=0.0))
+    return max(_basis_sum_at_voltage_ma(lower_v, lut_ma), _basis_sum_at_voltage_ma(upper_v, lut_ma),
+               max(lut_ma[start:stop], default=0.0))
 
 
 def board_output_raw_upper_v(input_levels_v=INPUT_LEVELS_V):
@@ -228,9 +239,9 @@ def _min_basis_sum_ma(lower_v, upper_v):
                min(_BASIS_SUM_LUT_MA[start:stop], default=math.inf))
 
 
-def _raw_voltage_upper_from_input_upper_v(input_upper_v):
+def _raw_voltage_upper_from_input_upper_v(input_upper_v, lut_ma=_BASIS_SUM_LUT_MA):
     """隐藏层各路输入均在[0, input_upper_v]时，单路求和电压的上界，单位V。"""
-    return (NODE_COUNT * _max_basis_sum_ma(0.0, input_upper_v)
+    return (NODE_COUNT * _max_basis_sum_ma(0.0, input_upper_v, lut_ma)
             * WEIGHT_RESISTANCE_MAX_KOHM + BIAS_VOLTAGE_MAX_V)
 
 
@@ -239,7 +250,7 @@ def _round_up_divisor(raw_upper_v):
     return math.ceil((raw_upper_v + 1e-5) * 10000.0) / 10000.0
 
 
-def balanced_hidden_scaling(input_levels_v=INPUT_LEVELS_V):
+def balanced_hidden_scaling(input_levels_v=INPUT_LEVELS_V, *, architecture=ARCHITECTURE):
     """均衡前两层压缩：求保持两层不越界的最小公共除数，末层另算。"""
     levels_v = validate_input_levels(input_levels_v)
     if any(not INPUT_NOISE_LIMIT_V <= level <= 1.0 - INPUT_NOISE_LIMIT_V for level in levels_v):
@@ -263,7 +274,9 @@ def balanced_hidden_scaling(input_levels_v=INPUT_LEVELS_V):
             lower = candidate
     hidden_divisor = _round_up_divisor(upper)
     raw2_max_v = _raw_voltage_upper_from_input_upper_v(raw1_max_v / hidden_divisor)
-    raw3_max_v = _raw_voltage_upper_from_input_upper_v(raw2_max_v / hidden_divisor)
+    # 末层曲线在区间内部也可能出现峰值，须在第二层可达范围内取最大值。
+    final_lut_ma = _FINAL_BASIS_SUM_LUT_MA if architecture == ARCHITECTURE else _BASIS_SUM_LUT_MA
+    raw3_max_v = _raw_voltage_upper_from_input_upper_v(raw2_max_v / hidden_divisor, final_lut_ma)
     final_divisor = _round_up_divisor(raw3_max_v)
 
     # 最不利输入：各噪声区间取叠加电流最小值，再取九种空白中的最小值。
@@ -271,7 +284,7 @@ def balanced_hidden_scaling(input_levels_v=INPUT_LEVELS_V):
     # 此检查保证高档位对每个输入都可达，不代表同一套参数能拟合所有棋盘。
     raw1_worst_v = min(first_layer_raw_extreme_v(_min_basis_sum_ma))
     raw2_worst_v = _raw_voltage_upper_from_input_upper_v(raw1_worst_v / hidden_divisor)
-    raw3_worst_v = _raw_voltage_upper_from_input_upper_v(raw2_worst_v / hidden_divisor)
+    raw3_worst_v = _raw_voltage_upper_from_input_upper_v(raw2_worst_v / hidden_divisor, final_lut_ma)
     worst_reachable_v = raw3_worst_v / final_divisor
     if worst_reachable_v < max(OUTPUT_LEVELS_V):
         raise ValueError("当前输入电压表的均衡隐藏层设计无法保证最高动作档位可达")
@@ -284,18 +297,26 @@ def balanced_hidden_scaling(input_levels_v=INPUT_LEVELS_V):
 
 def _is_shifted_architecture(layer_count, architecture):
     return (architecture is not None and architecture == _SHIFTED_ARCHITECTURES.get(layer_count)) or (
-        layer_count == 3 and architecture in (_LEGACY_THREE_LAYER_SHIFTED, _LEGACY_LAST_LAYER_SCALED)
+        layer_count == 3 and architecture in (
+            _LEGACY_THREE_LAYER_SHIFTED, _LEGACY_LAST_LAYER_SCALED, _LEGACY_BALANCED_HIDDEN
+        )
     )
 
 
 def _uses_per_layer_divisors(architecture):
-    return architecture in (ARCHITECTURE, _LEGACY_LAST_LAYER_SCALED)
+    return architecture in (ARCHITECTURE, _LEGACY_BALANCED_HIDDEN, _LEGACY_LAST_LAYER_SCALED)
+
+
+def _layer_basis_shifts_v(layer_count, architecture):
+    """各层固定平移量，供前向计算和模型导出共用。"""
+    final_shifts_v = FINAL_BASIS_SHIFTS_V if architecture == ARCHITECTURE else BASIS_SHIFTS_V
+    return (BASIS_SHIFTS_V,) * (layer_count - 1) + (final_shifts_v,)
 
 
 def _layer_output_divisors(layer_count, architecture, input_levels_v):
     """各层固定压缩系数；保留历史检查点各自的增益。"""
-    if architecture == ARCHITECTURE and layer_count == MODEL_LAYERS:
-        return balanced_hidden_scaling(input_levels_v)["layer_output_divisors"]
+    if architecture in (ARCHITECTURE, _LEGACY_BALANCED_HIDDEN) and layer_count == MODEL_LAYERS:
+        return balanced_hidden_scaling(input_levels_v, architecture=architecture)["layer_output_divisors"]
     if architecture == _LEGACY_LAST_LAYER_SCALED and layer_count == MODEL_LAYERS:
         return (LAYER_OUTPUT_DIVISOR,) * (layer_count - 1) + (_board_output_divisor(input_levels_v),)
     return (LAYER_OUTPUT_DIVISOR if _is_shifted_architecture(layer_count, architecture) else 9.0,) * layer_count
@@ -615,6 +636,7 @@ def make_model(*, layer_count=MODEL_LAYERS, architecture=None, input_levels_v=IN
     affine_mlp = architecture == _ARCHITECTURES_BY_LAYER_COUNT[3]
     input_levels_v = validate_input_levels(input_levels_v)
     output_divisors = _layer_output_divisors(layer_count, architecture, input_levels_v)
+    layer_shifts_v = _layer_basis_shifts_v(layer_count, architecture)
 
     class DiodeCurrentLookup(nn.Module):
         """输入0～1 V，分段线性查表输出0～1 mA二极管电流。"""
@@ -640,7 +662,7 @@ def make_model(*, layer_count=MODEL_LAYERS, architecture=None, input_levels_v=IN
     class TDiodeLayer(nn.Module):
         """8输入/8输出物理层：平移曲线电流乘独立电阻、求和并加偏置。"""
 
-        def __init__(self, *, output_divisor, activate=False):
+        def __init__(self, *, output_divisor, shifts_v, activate=False):
             super().__init__()
             self.activate = activate
             # 本层固定压缩除数；不参与训练。
@@ -648,7 +670,7 @@ def make_model(*, layer_count=MODEL_LAYERS, architecture=None, input_levels_v=IN
             # 电阻坐标轴依次为输入、输出、基函数，物理范围0～1 kΩ。
             resistance_shape = (NODE_COUNT, NODE_COUNT, BASIS_COUNT) if shifted_basis else (NODE_COUNT, NODE_COUNT)
             self.resistance_logits = nn.Parameter(torch.zeros(resistance_shape))
-            self.register_buffer("basis_shifts_v", torch.tensor(BASIS_SHIFTS_V), persistent=False)
+            self.register_buffer("basis_shifts_v", torch.tensor(shifts_v), persistent=False)
             # 原始坐标经sigmoid映射为0～1 V的8个偏置电压。
             self.bias_logits = nn.Parameter(torch.zeros(NODE_COUNT))
             self.diode_lookup = DiodeCurrentLookup()
@@ -728,7 +750,7 @@ def make_model(*, layer_count=MODEL_LAYERS, architecture=None, input_levels_v=IN
             self.architecture = architecture
             self.input_levels_v = input_levels_v
             self.layers = nn.ModuleList(
-                TDiodeLayer(output_divisor=divisor,
+                TDiodeLayer(output_divisor=divisor, shifts_v=layer_shifts_v[index],
                             activate=shifted_basis or (affine_mlp and index < layer_count - 1))
                 for index, divisor in enumerate(output_divisors)
             )
@@ -771,6 +793,7 @@ def checkpoint_metadata(*, layer_count=MODEL_LAYERS, input_levels_v=INPUT_LEVELS
     board_scaled = _uses_per_layer_divisors(architecture)
     metadata = {
         "format_version": (FORMAT_VERSION if architecture == ARCHITECTURE else
+                           10 if architecture == _LEGACY_BALANCED_HIDDEN else
                            9 if architecture == _LEGACY_LAST_LAYER_SCALED else
                            8 if shifted_basis else 7),
         "architecture": architecture,
@@ -798,8 +821,8 @@ def checkpoint_metadata(*, layer_count=MODEL_LAYERS, input_levels_v=INPUT_LEVELS
         # 新结构用逐层除数表示，避免把隐藏层除数误用于末层。
         metadata.pop("layer_output_divisor")
         metadata["input_noise_hard_limit_V"] = INPUT_NOISE_LIMIT_V
-        if architecture == ARCHITECTURE:
-            scaling = balanced_hidden_scaling(input_levels_v)
+        if architecture in (ARCHITECTURE, _LEGACY_BALANCED_HIDDEN):
+            scaling = balanced_hidden_scaling(input_levels_v, architecture=architecture)
             metadata.update({
                 "layer_output_divisors": list(scaling["layer_output_divisors"]),
                 "layer_raw_upper_V": list(scaling["layer_raw_upper_V"]),
@@ -812,12 +835,15 @@ def checkpoint_metadata(*, layer_count=MODEL_LAYERS, input_levels_v=INPUT_LEVELS
                 "final_layer_raw_upper_V": board_output_raw_upper_v(input_levels_v),
             })
     if shifted_basis:
-        metadata.update({
-            "basis_shifts_V": list(BASIS_SHIFTS_V),
-            "basis_left_extension": "zero",
-            "resistance_axes": ["input", "output", "basis"],
-            "basis_sum_max_mA": BASIS_SUM_MAX_MA,
-        })
+        metadata["basis_left_extension"] = "zero"
+        metadata["resistance_axes"] = ["input", "output", "basis"]
+        if architecture == ARCHITECTURE:
+            shifts = _layer_basis_shifts_v(layer_count, architecture)
+            metadata["layer_basis_shifts_V"] = [list(row) for row in shifts]
+            metadata["layer_basis_sum_max_mA"] = [BASIS_SUM_MAX_MA] * (layer_count - 1) + [FINAL_BASIS_SUM_MAX_MA]
+        else:
+            metadata["basis_shifts_V"] = list(BASIS_SHIFTS_V)
+            metadata["basis_sum_max_mA"] = BASIS_SUM_MAX_MA
     return metadata
 
 
@@ -847,6 +873,8 @@ def export_parameters(model, destination, quantized=True, *, input_levels_v=INPU
     payload.update({
         "parameter_quantization": "u8" if quantized else "float",
         "layer_formula": (
+            "output_V=(sum_i,sum_d(I(input_V[i]-layer_basis_shifts_V[layer-1][d])*R_kOhm[i,o,d])+bias_V[o])/layer_output_divisors[layer-1]; I(x<0)=0"
+            if model.architecture == ARCHITECTURE else
             "output_V=(sum_i,sum_d(I(input_V[i]-shift_V[d])*R_kOhm[i,o,d])+bias_V[o])/layer_output_divisors[layer-1]; I(x<0)=0"
             if _uses_per_layer_divisors(model.architecture) else
             "output_V=(sum_i,sum_d(I(input_V[i]-shift_V[d])*R_kOhm[i,o,d])+bias_V[o])/layer_output_divisor; I(x<0)=0"
@@ -890,13 +918,15 @@ def _validate_checkpoint(checkpoint):
             raise ValueError(f"检查点字段{key}与当前网络定义不一致")
     divisor_keys = ("layer_output_divisors", "final_layer_raw_upper_V", "input_noise_hard_limit_V") \
         if _uses_per_layer_divisors(architecture) else ("layer_output_divisor",)
-    if architecture == ARCHITECTURE:
+    if architecture in (ARCHITECTURE, _LEGACY_BALANCED_HIDDEN):
         divisor_keys += ("layer_raw_upper_V", "minimum_single_board_max_output_V")
     for key in ("curve", "weight", "bias", "diode_input_scale", *divisor_keys):
         if checkpoint.get(key) != metadata[key]:
             raise ValueError(f"检查点字段{key}与当前物理定义或I–V表不一致")
     if shifted_basis:
-        for key in ("basis_shifts_V", "basis_left_extension", "resistance_axes", "basis_sum_max_mA"):
+        basis_keys = (("layer_basis_shifts_V", "layer_basis_sum_max_mA") if architecture == ARCHITECTURE
+                      else ("basis_shifts_V", "basis_sum_max_mA"))
+        for key in ("basis_left_extension", "resistance_axes", *basis_keys):
             if checkpoint.get(key) != metadata[key]:
                 raise ValueError(f"检查点字段{key}与平移基函数定义不一致")
     if "state_dict" not in checkpoint:
