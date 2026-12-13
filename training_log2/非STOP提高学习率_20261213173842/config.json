@@ -1,0 +1,157 @@
+{
+  "epochs": 6000,
+  "batch_size": 8,
+  "learning_rate": 0.02,
+  "adam_beta1": 0.9,
+  "adam_beta2": 0.99,
+  "adam_epsilon": 1e-08,
+  "weight_decay": 0.0,
+  "lr_patience": 30,
+  "lr_reduction_factor": 0.5,
+  "min_learning_rate": 1e-06,
+  "noise_std_v": 0.001,
+  "seed": 42,
+  "init_seed": 43,
+  "sample_limit": 32,
+  "metric_interval": 10,
+  "robustness_trials": 20,
+  "num_workers": 0,
+  "device": "cuda",
+  "log_root": "D:\\Neural\\klotski\\training_log2",
+  "run_name": "非STOP提高学习率",
+  "tensorboard_only": false,
+  "tensorboard_host": "127.0.0.1",
+  "tensorboard_port": 6006,
+  "tensorboard_enabled": false,
+  "tensorboard_flush_seconds": 10,
+  "tensorboard_histogram_interval": 5,
+  "quantized_training": false,
+  "dry_run": false,
+  "checkpoint": "D:\\Neural\\klotski\\training_log2\\非STOP提高学习率_20261213173842\\best_model.pt",
+  "export": "D:\\Neural\\klotski\\training_log2\\非STOP提高学习率_20261213173842\\parameters.json",
+  "run_dir": "D:\\Neural\\klotski\\training_log2\\非STOP提高学习率_20261213173842",
+  "created_at": "2026-12-13T17:38:42.554444+08:00",
+  "model": {
+    "format_version": 10,
+    "architecture": "three_layer_8x8_shifted_basis_tdkan_balanced_hidden",
+    "protocol_id": "blank_position_four_step_single_shot_mid_stop",
+    "input_levels_V": [
+      0.1,
+      0.2,
+      0.30000000000000004,
+      0.4,
+      0.5,
+      0.6,
+      0.7000000000000001,
+      0.8,
+      0.9
+    ],
+    "output_levels_V": [
+      0.1,
+      0.14,
+      0.18,
+      0.22,
+      0.26,
+      0.30000000000000004,
+      0.33999999999999997,
+      0.38,
+      0.45999999999999996,
+      0.5,
+      0.54,
+      0.58,
+      0.62,
+      0.66,
+      0.7,
+      0.74,
+      0.42
+    ],
+    "output_tolerance_V": 0.015,
+    "topology": [
+      8,
+      8,
+      8,
+      8
+    ],
+    "trainable_parameter_count": 984,
+    "curve": {
+      "source": "UpRampProcessed/mean_curve_points.csv",
+      "csv_sha256": "22457f98d98f39bfe588ea5a720e3e31e7ec16d92f022ef9b4cfb50ad0712858",
+      "point_count": 2001,
+      "input_unit": "V",
+      "input_range_V": [
+        0.0,
+        1.0
+      ],
+      "output_unit": "mA",
+      "output_range_mA": [
+        0.0,
+        0.9865025474025378
+      ]
+    },
+    "weight": {
+      "unit": "kOhm",
+      "range_kOhm": [
+        0.0,
+        1.0
+      ]
+    },
+    "bias": {
+      "unit": "V",
+      "range_V": [
+        0.0,
+        1.0
+      ]
+    },
+    "diode_input_scale": 1.0,
+    "input_noise_hard_limit_V": 0.01,
+    "layer_output_divisors": [
+      12.7895,
+      12.7895,
+      16.6979
+    ],
+    "layer_raw_upper_V": [
+      10.682816420879277,
+      12.78930308564388,
+      16.697875384939643
+    ],
+    "final_layer_raw_upper_V": 16.697875384939643,
+    "minimum_single_board_max_output_V": 0.7822912091715051,
+    "basis_shifts_V": [
+      0.0,
+      0.2,
+      0.4,
+      0.6,
+      0.8
+    ],
+    "basis_left_extension": "zero",
+    "resistance_axes": [
+      "input",
+      "output",
+      "basis"
+    ],
+    "basis_sum_max_mA": 1.9622764652768088
+  },
+  "small_fit_diagnostic": true,
+  "selection_basis": "training_move_accuracy",
+  "max_solve_steps": 31,
+  "train_max_solve_steps": 31,
+  "input_level_learning_rate": 0.0,
+  "weight_init_logit_std": 1.5,
+  "update_physical_parameters": false,
+  "hidden_diagonal_init": false,
+  "table_feature_init_candidates": 0,
+  "table_feature_init_window_fit": false,
+  "warm_start_checkpoint": null,
+  "decode_loss_weight": 0.7,
+  "board_voltage_variation_weight": 0.0,
+  "full_plan_window_weight": 0.0,
+  "full_plan_window_scale_V": 0.04,
+  "decode_loss_margin_V": 0.012,
+  "decode_hit_loss_weight": 0.35,
+  "move_channel_weight": 1,
+  "selection_noise_trials": 10,
+  "validation_fraction": 0.1,
+  "test_fraction": 0.1,
+  "early_stopping_evaluations": 0,
+  "isolate_train_metric_noise": false
+}

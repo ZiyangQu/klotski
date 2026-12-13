@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""用完整路径查表监督训练三层8×8平移基函数TD-KAN，验证4步内棋盘实解。
+"""用完整路径查表监督训练三层8×8平移基函数TD-KAN，按控制器实际解盘评估。
 
 训练入口：python training.py
 TensorBoard入口：python training.py --tensorboard-only
@@ -15,6 +15,7 @@ import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+from itertools import islice, zip_longest
 from pathlib import Path
 
 import klotski_code as klotski
@@ -29,8 +30,8 @@ if hasattr(sys.stderr, "reconfigure"):
 
 # ======================== 训练参数：通常只修改本区 ========================
 
-# 本次实验名称；日志目录自动添加时间戳，所以重复名称也不会覆盖。
-RUN_NAME = '第三层间隔0.12V_初始化种子43'
+# 自定义实验名；留空时按训练盘数、安全窗口、学习率、初始化标准差和轮数命名。
+RUN_NAME = None
 # 从左上到右下九个棋盘位置的标称输入电压，单位V。
 INPUT_POSITION_LEVELS_V = klotski.INPUT_LEVELS_V
 # 位置电压表的优化学习率；0固定标称电压。
@@ -39,16 +40,24 @@ INPUT_LEVEL_LEARNING_RATE = 0.0
 MAX_SOLVE_STEPS = 31
 # 训练棋盘最短距离上限；与评估上限相同时统一随机划分。
 TRAIN_MAX_SOLVE_STEPS = 31
-# 从距离范围内的棋盘无放回随机抽样数量；0表示全部。
-SAMPLE_LIMIT = 32
-# 小样本诊断：按步数区间均匀随机抽样，按训练集移动动作命中率选优。
+# TRAIN_BOARD_COUNT 只计优化器使用的干净棋盘，验证和测试另取，重复加噪不增加盘数。
+TRAIN_BOARD_COUNT = 300
+# 按总样本的 10% 分别留出验证和测试，取整后本次各 37 盘。
+VALIDATION_FRACTION = 0.1
+TEST_FRACTION = 0.1
+# SAMPLE_LIMIT 是划分前的总量，默认 300 + 37 + 37 = 374 盘。
+TRAIN_FRACTION = 1.0 - VALIDATION_FRACTION - TEST_FRACTION
+SAMPLE_LIMIT = (TRAIN_BOARD_COUNT
+                + int(TRAIN_BOARD_COUNT * VALIDATION_FRACTION / TRAIN_FRACTION)
+                + int(TRAIN_BOARD_COUNT * TEST_FRACTION / TRAIN_FRACTION))
+# 按最短步数分档无放回抽样，按训练集移动命中率选优。
 SMALL_FIT_DIAGNOSTIC = True
-# 优化轮数；一轮表示监督表中的每个样本被读取一次。
-EPOCHS = 6000
-# 每次参数更新使用的棋盘数量；加入5～6步棋盘时训练集共83盘。
+# 沿用 26 盘实解 6 盘的配置。每轮遍历训练表一次，各盘重新加噪。
+EPOCHS = 10000
+# 每次更新最多读取 8 盘，最后不足 8 盘也参与训练。
 BATCH_SIZE = 8
 # Adam初始学习率；损失振荡时降低，下降过慢时可小幅提高。
-LEARNING_RATE = 0.02
+LEARNING_RATE = 0.04
 # Adam一阶矩衰减系数，无单位，范围0～1。
 ADAM_BETA1 = 0.9
 # Adam二阶矩衰减系数，无单位，范围0～1。
@@ -59,7 +68,7 @@ ADAM_EPSILON = 1e-08
 WEIGHT_DECAY = 0.0
 # True时直接更新归一化电阻和偏置，并把每次更新投影回允许范围。
 UPDATE_PHYSICAL_PARAMETERS = False
-# 验证MSE连续多少次未改善后降低学习率。
+# 分档拟合模式监测训练集干净 MSE，其他模式监测验证集干净 MSE。
 LR_PATIENCE = 30
 # 学习率触发调度时的乘法系数；0.5表示减半。
 LR_REDUCTION_FACTOR = 0.5
@@ -74,7 +83,7 @@ SEED = 42
 # 权重初始化专用种子；None沿用训练种子，显式设置时不改变棋盘划分或评估噪声。
 INITIALIZATION_SEED = 43
 # 权重初始化的 logit 标准差（无单位）；中心为0，对应电阻约0.5 kΩ。
-WEIGHT_INIT_LOGIT_STD = 1.5
+WEIGHT_INIT_LOGIT_STD = 0.8
 # 启用时，隐藏层每条基函数的对角电阻约0.97 kΩ，非对角约0.03 kΩ，偏置0.40 V。
 HIDDEN_DIAGONAL_INIT = False
 # 从训练表拟合的物理候选支路个数；0使用常规随机初始化。
@@ -95,11 +104,10 @@ FULL_PLAN_WINDOW_SCALE_V = 0.04
 # 判定命中损失占比与移动通道相对STOP的权重；设为1时八路等权。
 DECODE_HIT_LOSS_WEIGHT = 0.35
 MOVE_CHANNEL_WEIGHT = 1
+# 命中损失的零惩罚半宽，单位 V。移动与 STOP 同用，设为 0 可做无窗口对照。
+HIT_SAFETY_V = 0.006
 # 训练窗口为正式判定容差的80%，单位为相对比例。
 DECODE_MARGIN_RATIO = 0.8
-# 未见棋盘分别占全部样本的10%，按棋盘划分后再生成噪声。
-VALIDATION_FRACTION = 0.1
-TEST_FRACTION = 0.1
 # 连续多少次评估未改善即停止；0关闭早停，确保对照实验跑满指定轮数。
 EARLY_STOPPING_EVALUATIONS = 0
 # 每隔多少轮记录一次正式验证指标。
@@ -201,16 +209,34 @@ def append_json_line(path, payload):
         handle.write(json.dumps(payload, ensure_ascii=False) + "\n")
 
 
+def split_sizes(sample_count):
+    """划分前的基础棋盘总数 → 训练、验证、测试盘数。"""
+    if sample_count < 10:
+        raise ValueError("独立训练、验证、测试至少需要10个棋盘")
+    val_count = max(1, int(sample_count * VALIDATION_FRACTION))
+    test_count = max(1, int(sample_count * TEST_FRACTION))
+    return sample_count - val_count - test_count, val_count, test_count
+
+
 def create_run_directory(args):
     """为本次运行创建不会覆盖其他训练的独立日志目录。"""
     log_root = Path(args.log_root)
-    raw_name = (args.run_name or ("dry_run" if args.dry_run else "train")).removeprefix("gpttraining_")
+    if not args.run_name:
+        # 默认取实际训练盘数，包含额外难度的自定义实验按基础样本总数标记。
+        count = "全量" if not args.sample_limit else f"基础{args.sample_limit}盘"
+        if args.sample_limit and MAX_SOLVE_STEPS == TRAIN_MAX_SOLVE_STEPS:
+            count = f"训练{split_sizes(args.sample_limit)[0]}盘"
+        args.run_name = (f"{count}_安全窗{args.hit_safety_v * 1000:g}mV_学习率{args.learning_rate:g}"
+                         f"_初始化标准差{WEIGHT_INIT_LOGIT_STD:g}_{args.epochs}轮")
+    raw_name = args.run_name.removeprefix("gpttraining_")
+    if args.dry_run:
+        raw_name = "预检_" + raw_name
     safe_name = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", raw_name)
     safe_name = re.sub(r"\s+", "_", safe_name).strip(" ._") or "train"
-    # 日志名：修改内容_年月日时间；使用北京时间，精确到秒。
+    # 使用北京时间，实验名包含本次改动的参数及其具体数值。
     created_at = datetime.now(timezone(timedelta(hours=8)))
-    timestamp = created_at.strftime("%Y%m%d%H%M%S")
-    run_directory = log_root / f"{safe_name}_{timestamp}"
+    timestamp = created_at.strftime("%Y_%m_%d_%H%M%S")
+    run_directory = log_root / f"{timestamp}_{safe_name}"
     run_directory.mkdir(parents=True, exist_ok=False)
 
     # 未显式指定时，模型和参数随日志保存在同一目录，避免训练间互相覆盖。
@@ -242,6 +268,7 @@ def create_run_directory(args):
     configuration["full_plan_window_weight"] = FULL_PLAN_WINDOW_WEIGHT
     configuration["full_plan_window_scale_V"] = FULL_PLAN_WINDOW_SCALE_V
     configuration["decode_loss_margin_V"] = DECODE_MARGIN_RATIO * klotski.OUTPUT_TOLERANCE_V
+    configuration["decode_hit_safety_V"] = configuration.pop("hit_safety_v")
     configuration["decode_hit_loss_weight"] = DECODE_HIT_LOSS_WEIGHT
     configuration["move_channel_weight"] = MOVE_CHANNEL_WEIGHT
     configuration["selection_noise_trials"] = SELECTION_NOISE_TRIALS
@@ -302,7 +329,18 @@ def tensorboard_log_parameters(writer, model, epoch, quantized):
         )
 
 
-def build_supervision_table(torch, sample_limit=0):
+def sample_by_difficulty(states, distances, sample_limit):
+    """从已随机打乱的棋盘中按 1～4、5～8、…、29～31 步轮流取样。"""
+    # 每档保留原随机次序。1～4 步仅有 30 盘，取完后由还有棋盘的档补足。
+    bands = [[] for _ in range((MAX_SOLVE_STEPS + 3) // 4)]
+    for board in states:
+        bands[(distances[board] - 1) // 4].append(board)
+    candidates = (board for row in zip_longest(*bands) for board in row if board is not None)
+    # 按档稳定排序，保证相同种子抽取 32 盘时仍能复现原有划分。
+    return sorted(islice(candidates, sample_limit), key=lambda b: (distances[b] - 1) // 4)
+
+
+def build_supervision_table(torch, sample_limit=0, *, seed=SEED):
     """构造固定八路监督表；基础棋盘在前，额外训练棋盘在后。"""
     input_levels_v = klotski.validate_input_levels(INPUT_POSITION_LEVELS_V)
     if any(not INPUT_NOISE_LIMIT_V <= v <= 1.0 - INPUT_NOISE_LIMIT_V for v in input_levels_v):
@@ -321,17 +359,16 @@ def build_supervision_table(torch, sample_limit=0):
     target_rows_v = []
 
     states = sorted(board for board, distance in distances.items() if 0 < distance <= MAX_SOLVE_STEPS)
-    random.Random(SEED).shuffle(states)
+    random.Random(seed).shuffle(states)
     # eligible_count：满足距离条件的全部棋盘数；sample_limit只限制基础划分。
     extra_states = sorted(board for board, distance in distances.items()
                           if MAX_SOLVE_STEPS < distance <= TRAIN_MAX_SOLVE_STEPS)
     eligible_count = len(states) + len(extra_states)
     if sample_limit:
+        if sample_limit > len(states):
+            raise ValueError(f"请求抽取 {sample_limit} 盘，符合步数条件的棋盘仅有 {len(states)} 盘")
         if SMALL_FIT_DIAGNOSTIC:
-            # 8个难度区间各抽4盘，总计32盘；不按具体棋盘挑选。
-            bands = [(1, 4), (5, 8), (9, 12), (13, 16), (17, 20), (21, 24), (25, 28), (29, 31)]
-            states = [board for low, high in bands
-                      for board in [b for b in states if low <= distances[b] <= high][:4]]
+            states = sample_by_difficulty(states, distances, sample_limit)
         else:
             states = states[:sample_limit]
     states += extra_states
@@ -414,6 +451,14 @@ def add_training_noise(clean_inputs_v, std_v, torch, *, generator=None):
     if not bool(((noisy_inputs_v >= 0.0) & (noisy_inputs_v <= 1.0)).all()):
         raise RuntimeError("加噪后的第一层输入必须位于0～1 V")
     return noisy_inputs_v, noise_v
+
+
+def hit_loss_per_channel(error_v, safety_v):
+    """每路无量纲命中损失。安全区内此项和导数均为零，基础 MSE 仍使用完整误差。"""
+    # effective_v：只保留超过安全区的电压误差，单位 V，移动和 STOP 对称处理。
+    effective_v = (error_v.abs() - safety_v).relu()
+    # 平滑尺度仍为 15 mV，安全区不改变解码器接受动作的正式电压范围。
+    return 1.0 - (1.0 + (effective_v / klotski.OUTPUT_TOLERANCE_V).square()).reciprocal()
 
 
 def new_metric_accumulator():
@@ -658,6 +703,9 @@ def save_artifacts(
         "state_dict": best_state,
         "training": {
             "supervision_rows": len(table["clean_inputs_V"]),
+            "decode_hit_safety_V": args.hit_safety_v,
+            "decode_loss_margin_V": DECODE_MARGIN_RATIO * klotski.OUTPUT_TOLERANCE_V,
+            "weight_init_logit_std": WEIGHT_INIT_LOGIT_STD,
             "full_distance_table_size": table["full_distance_table_size"],
             "sample_limit": args.sample_limit,
             "epochs": args.epochs,
@@ -735,6 +783,7 @@ def dry_run(args, table, model, device, torch):
     )
     report = {
         "status": "DRY_RUN_PASS",
+        "decode_hit_safety_V": args.hit_safety_v,
         "supervision_rows": len(table["clean_inputs_V"]),
         "full_distance_table_size": table["full_distance_table_size"],
         "trainable_parameters": sum(parameter.numel() for parameter in model.parameters()),
@@ -875,8 +924,8 @@ def validate_training_arguments(args):
     """校验顶部配置和命令行覆盖值，避免无效训练启动。"""
     if args.epochs <= 0 or args.batch_size <= 0:
         raise ValueError("epochs和batch_size必须为正整数")
-    if SMALL_FIT_DIAGNOSTIC and args.sample_limit != 32:
-        raise ValueError("当前分难度小样本诊断固定抽取32盘，请将sample_limit设为32")
+    if not 0.0 <= args.hit_safety_v < klotski.OUTPUT_TOLERANCE_V:
+        raise ValueError("命中损失安全窗口必须大于等于 0 V 且小于正式判定容差")
     if type(TRAIN_MAX_SOLVE_STEPS) is not int or not MAX_SOLVE_STEPS <= TRAIN_MAX_SOLVE_STEPS <= 31:
         raise ValueError("训练距离上限必须介于评估距离上限与31步之间")
     if WARM_START_CHECKPOINT and TABLE_FEATURE_INIT_CANDIDATES:
@@ -913,9 +962,39 @@ def validate_training_arguments(args):
         raise ValueError("num_workers必须是非负整数")
 
 
+def percent(rate):
+    """无对应目标时不显示虚假的 0% 正确率。"""
+    return "无目标" if rate is None else f"{rate:.2%}"
+
+
+def format_results(summary):
+    """汇总保存的最佳模型，移动命中率剔除目标为 STOP 的位置。"""
+    lines = [
+        f"训练完成  共 {summary['epochs_completed']} 轮  最佳第 {summary['best_epoch']} 轮",
+        "8 位参数结果  移动不含 STOP  实解按控制器到达目标统计",
+    ]
+    for label, key in (
+        ("训练干净", "clean_u8"), ("训练带噪", "train_noisy_u8"),
+        ("验证干净", "validation_clean_u8"), ("验证带噪", "validation_noisy_u8"),
+        ("测试干净", "test_clean_u8"), ("测试带噪", "test_noisy_u8"),
+    ):
+        # 带噪分母为棋盘数乘以评估次数，实解和八路全对分开统计。
+        m = summary[key]
+        lines.append(
+            f"{label}  移动 {percent(m['move_accuracy'])} ({m['move_correct']}/{m['move_count']})  "
+            f"STOP {percent(m['stop_accuracy'])}  八路全对 {percent(m['full_8_accuracy'])}  "
+            f"实解 {percent(m['plan_solve_rate'])} ({m['plan_solved']}/{m['sample_count']})  "
+            f"MSE {m['mse_V2']:.6g} V²"
+        )
+        channels = zip(m["move_correct_by_channel"], m["move_count_by_channel"])
+        lines.append("  第 1～8 路移动命中  " + "  ".join(
+            f"{hits}/{count}" if count else "无目标" for hits, count in channels))
+    lines.append(f"日志目录  {summary['log_directory']}")
+    return "\n".join(lines)
+
+
 def train(args):
     """执行固定监督查表拟合并保存最佳模型。"""
-    validate_training_arguments(args)
     torch = require_torch()
     set_random_seed(args.seed, torch)
 
@@ -923,7 +1002,7 @@ def train(args):
     device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
 
     print("正在构造棋盘监督查表…", flush=True)
-    table = build_supervision_table(torch, args.sample_limit)
+    table = build_supervision_table(torch, args.sample_limit, seed=args.seed)
     model = klotski.make_model(input_levels_v=INPUT_POSITION_LEVELS_V).to(device)
     init_generator = None
     if args.init_seed is not None:
@@ -941,15 +1020,11 @@ def train(args):
                 layer.bias_logits.fill_(math.log(0.4 / 0.6))
     # 在任何加噪前按棋盘身份划分，三个集合互不重叠。
     all_table = table
-    # basic_indices：只对4步内棋盘作基础划分，顺序与同种子的对照一致。
+    # basic_indices：对评估步数范围内的棋盘作基础划分。
     basic_indices = (all_table["shortest_steps"] <= MAX_SOLVE_STEPS).nonzero().flatten()
     extra_indices = (all_table["shortest_steps"] > MAX_SOLVE_STEPS).nonzero().flatten()
     sample_count = len(basic_indices)
-    if sample_count < 10:
-        raise ValueError("独立训练、验证、测试至少需要10个棋盘")
-    val_count = max(1, int(sample_count * VALIDATION_FRACTION))
-    test_count = max(1, int(sample_count * TEST_FRACTION))
-    basic_train_count = sample_count - val_count - test_count
+    basic_train_count, val_count, test_count = split_sizes(sample_count)
     train_count = basic_train_count + len(extra_indices)
     order = basic_indices[torch.randperm(sample_count, generator=torch.Generator().manual_seed(args.seed))]
     def subset(indices):
@@ -1010,6 +1085,11 @@ def train(args):
         "noise_hard_limit_V": INPUT_NOISE_LIMIT_V,
     })
 
+    print(f"棋盘划分  训练 {train_count}  验证 {val_count}  测试 {test_count}  "
+          f"每轮更新 {math.ceil(train_count / args.batch_size)} 次", flush=True)
+    print(f"命中损失安全区 ±{1000 * args.hit_safety_v:g} mV  "
+          f"判窗损失 ±{1000 * DECODE_MARGIN_RATIO * klotski.OUTPUT_TOLERANCE_V:g} mV  "
+          f"正式判定 ±{1000 * klotski.OUTPUT_TOLERANCE_V:g} mV", flush=True)
     if args.dry_run:
         dry_run(args, table, model, device, torch)
         return
@@ -1184,7 +1264,7 @@ def train(args):
 
             # prediction_v：逐层采用理论压缩系数后的8路输出，单位V。
             prediction_v = model(noisy_input_v, quantized=args.quantized_training)
-            # loss：全部样本、全部8路输出的平均电压平方误差，单位V²。
+            # mse：全部样本、全部8路的原始电压均方误差，单位 V²。
             error_v = prediction_v - target_v
             mse = error_v.square().mean()
             # 每盘同时惩罚超窗通道的平均误差与最大误差，优先解决拖累八路全对的输出。
@@ -1198,11 +1278,11 @@ def train(args):
                 variation_loss_v2 = centered_error_v.square().mean()
                 loss = loss + BOARD_VOLTAGE_VARIATION_WEIGHT * variation_loss_v2
             if DECODE_HIT_LOSS_WEIGHT:
-                # 平滑的判定得分在档位附近变化最快，且允许远处的输出继续学习。
-                hit_score = (1.0 + (error_v / klotski.OUTPUT_TOLERANCE_V).square()).reciprocal()
+                # 仅这一项使用安全区，逐盘按通道权重归一化。
+                channel_loss = hit_loss_per_channel(error_v, args.hit_safety_v)
                 stop_v = klotski.OUTPUT_LEVELS_V[klotski.STOP_CODE]
                 channel_weight = torch.where(target_v == stop_v, 1.0, MOVE_CHANNEL_WEIGHT)
-                hit_loss = ((1.0 - hit_score) * channel_weight).sum(dim=1) / channel_weight.sum(dim=1)
+                hit_loss = (channel_loss * channel_weight).sum(dim=1) / channel_weight.sum(dim=1)
                 loss = ((1.0 - DECODE_HIT_LOSS_WEIGHT) * loss / voltage_span_v ** 2
                         + DECODE_HIT_LOSS_WEIGHT * hit_loss.mean())
             if FULL_PLAN_WINDOW_WEIGHT:
@@ -1312,8 +1392,6 @@ def train(args):
                 "bounded_noise": last_robust_metrics,
                 "best_epoch": best_epoch,
             }
-            append_json_line(metrics_path, report)
-            print(json.dumps(report, ensure_ascii=False), flush=True)
         else:
             report = {
                 "epoch": epoch,
@@ -1321,8 +1399,19 @@ def train(args):
                 "epoch_noise_max_abs_V": epoch_noise_max_abs_v,
                 "learning_rate": optimizer.param_groups[0]["lr"],
             }
-            append_json_line(metrics_path, report)
-            print(json.dumps(report, ensure_ascii=False), flush=True)
+        # 每轮完整记录到文件，终端仅在正式评估时输出关键量。
+        append_json_line(metrics_path, report)
+        if should_measure:
+            print(
+                f"第 {epoch}/{args.epochs} 轮  学习率 {report['learning_rate']:.5g}  "
+                f"MSE {epoch_mse_v2:.6g} V²  噪声峰值 {epoch_noise_max_abs_v * 1000:.3f} mV  "
+                f"训练移动 {percent(last_clean_metrics['move_accuracy'])}  "
+                f"带噪移动 {percent(last_robust_metrics['move_accuracy'])}  "
+                f"八路全对 {percent(last_clean_metrics['full_8_accuracy'])}  "
+                f"验证移动 {percent(validation_clean['move_accuracy'])}  "
+                f"验证实解 {percent(validation_clean['plan_solve_rate'])}  最佳第 {best_epoch} 轮",
+                flush=True,
+            )
 
         if writer is not None:
             writer.add_scalar("Train/mse_V2", epoch_mse_v2, epoch)
@@ -1431,6 +1520,7 @@ def train(args):
         trials=args.robustness_trials, controller_table=table, noise_seed=args.seed + 3)
     final_summary = {
         **heldout_metrics,
+        "decode_hit_safety_V": args.hit_safety_v,
         "input_levels_V": best_input_levels_v,
         "train_noisy_u8": trained_noise_u8,
         "epochs_completed": epoch,
@@ -1477,7 +1567,9 @@ def train(args):
     exported = json.loads(args.export.read_text(encoding="utf-8"))
     exported["evaluation"] = final_summary
     write_json(args.export, exported)
-    print(json.dumps(final_summary, ensure_ascii=False, indent=2))
+    result_text = format_results(final_summary)
+    (args.run_dir / "结果概览.txt").write_text(result_text + "\n", encoding="utf-8")
+    print(result_text, flush=True)
     return final_summary
 
 
@@ -1565,7 +1657,11 @@ def main(argv=None):
         "--sample-limit",
         type=nonnegative_int,
         default=SAMPLE_LIMIT,
-        help="0表示使用全部1～4步可解棋盘；正数用于限制棋盘数量",
+        help="划分前总盘数，含验证和测试。默认 374 盘，训练 300 盘。0 表示全部。",
+    )
+    parser.add_argument(
+        "--hit-safety-v", type=nonnegative_float, default=HIT_SAFETY_V,
+        help="命中损失的安全区半宽，单位 V。默认 0.006，设为 0 关闭。",
     )
     parser.add_argument(
         "--metric-interval",
@@ -1657,9 +1753,10 @@ def main(argv=None):
             return 2
 
     try:
+        validate_training_arguments(args)
         run_directory = create_run_directory(args)
-    except OSError as error:
-        print(f"无法创建训练日志目录：{error}", file=sys.stderr)
+    except (ValueError, OSError) as error:
+        print(f"无法初始化训练：{error}", file=sys.stderr)
         return 2
 
     console_path = run_directory / "console.log"

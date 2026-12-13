@@ -16,6 +16,35 @@ import training
 
 
 class ShiftedBasisTest(unittest.TestCase):
+    def test_hit_safety_only_affects_hit_penalty(self):
+        # 误差覆盖安全区两端、区内、区外和正式判定之外，单位 V。
+        error_v = torch.tensor([-0.021, -0.006, 0.003, 0.006, 0.021],
+                               dtype=torch.float64, requires_grad=True)
+        penalty = training.hit_loss_per_channel(error_v, 0.006)
+        torch.testing.assert_close(penalty, error_v.new_tensor([0.5, 0., 0., 0., 0.5]))
+        penalty.sum().backward()
+        self.assertTrue(bool((error_v.grad[1:4] == 0).all()))
+        self.assertLess(error_v.grad[0].item(), 0)
+        self.assertGreater(error_v.grad[-1].item(), 0)
+        # 关闭安全区时与原公式完全相同，正式容差和额外的判窗损失仍独立。
+        expected = 1 - (1 + (error_v / 0.015).square()).reciprocal()
+        torch.testing.assert_close(training.hit_loss_per_channel(error_v, 0), expected)
+        self.assertAlmostEqual(code.OUTPUT_TOLERANCE_V, 0.015)
+        self.assertAlmostEqual(training.DECODE_MARGIN_RATIO * code.OUTPUT_TOLERANCE_V, 0.012)
+
+    def test_difficulty_sample_with_short_first_band(self):
+        # 模拟第一档只有 30 盘，其他档各有 60 盘，检查取满后无重复。
+        distances = {(band, row): 4 * band + 1 for band in range(8)
+                     for row in range(30 if band == 0 else 60)}
+        boards = training.sample_by_difficulty(list(distances), distances, 374)
+        self.assertEqual(len(boards), 374)
+        self.assertEqual(len(set(boards)), 374)
+        counts = [sum(b == band for b, _ in boards) for band in range(8)]
+        self.assertEqual(counts[0], 30)
+        self.assertLessEqual(max(counts[1:]) - min(counts[1:]), 1)
+        self.assertEqual(training.split_sizes(len(boards)), (300, 37, 37))
+        self.assertEqual(training.split_sizes(32), (26, 3, 3))
+
     def test_shift_matches_original_curve(self):
         model = code.make_model()
         self.assertEqual(code.BASIS_SHIFTS_V, (0.0, 0.2, 0.4, 0.6, 0.8))
